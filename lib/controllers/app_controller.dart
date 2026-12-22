@@ -1,6 +1,22 @@
 import 'package:get/get.dart';
+import 'package:regulate/database/app_database.dart';
+import 'package:regulate/repository/settings_repository.dart';
+import 'package:regulate/services/settings_service.dart';
 
 class AppController extends GetxController {
   /// Global shortcut to app controller singleton
   static AppController get to => Get.find<AppController>();
+
+  /// Drift database service
+  AppDatabase db = AppDatabase();
+
+  // Repositories
+  late final SettingsRepository settingsRepository;
+
+  // Services
+  SettingsService settingsService = SettingsService();
+
+  AppController() {
+    settingsRepository = SettingsRepository(db);
+  }
 }

@@ -1,8 +1,7 @@
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:regulate/const.dart';
 import 'package:regulate/pages/init_page.dart';
-
-const _seedColor = Color(0xFF3B82F6);
 
 void main() {
   runApp(
@@ -12,14 +11,14 @@ void main() {
       home: const InitPage(),
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: _seedColor,
+          seedColor: Const.defaults.seedColor,
           brightness: Brightness.light,
         ),
         useMaterial3: true,
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: _seedColor,
+          seedColor: Const.defaults.seedColor,
           brightness: Brightness.dark,
         ),
         useMaterial3: true,
