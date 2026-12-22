@@ -212,7 +212,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   }
 }
 
-class $WatchesTable extends Watches with TableInfo<$WatchesTable, Watche> {
+class $WatchesTable extends Watches with TableInfo<$WatchesTable, Watch> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -249,7 +249,7 @@ class $WatchesTable extends Watches with TableInfo<$WatchesTable, Watche> {
   static const String $name = 'watches';
   @override
   VerificationContext validateIntegrity(
-    Insertable<Watche> instance, {
+    Insertable<Watch> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -271,9 +271,9 @@ class $WatchesTable extends Watches with TableInfo<$WatchesTable, Watche> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Watche map(Map<String, dynamic> data, {String? tablePrefix}) {
+  Watch map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Watche(
+    return Watch(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -291,12 +291,12 @@ class $WatchesTable extends Watches with TableInfo<$WatchesTable, Watche> {
   }
 }
 
-class Watche extends DataClass implements Insertable<Watche> {
+class Watch extends DataClass implements Insertable<Watch> {
   final int id;
 
   /// Name of the watch
   final String name;
-  const Watche({required this.id, required this.name});
+  const Watch({required this.id, required this.name});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -309,12 +309,12 @@ class Watche extends DataClass implements Insertable<Watche> {
     return WatchesCompanion(id: Value(id), name: Value(name));
   }
 
-  factory Watche.fromJson(
+  factory Watch.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Watche(
+    return Watch(
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
     );
@@ -328,10 +328,10 @@ class Watche extends DataClass implements Insertable<Watche> {
     };
   }
 
-  Watche copyWith({int? id, String? name}) =>
-      Watche(id: id ?? this.id, name: name ?? this.name);
-  Watche copyWithCompanion(WatchesCompanion data) {
-    return Watche(
+  Watch copyWith({int? id, String? name}) =>
+      Watch(id: id ?? this.id, name: name ?? this.name);
+  Watch copyWithCompanion(WatchesCompanion data) {
+    return Watch(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
     );
@@ -339,7 +339,7 @@ class Watche extends DataClass implements Insertable<Watche> {
 
   @override
   String toString() {
-    return (StringBuffer('Watche(')
+    return (StringBuffer('Watch(')
           ..write('id: $id, ')
           ..write('name: $name')
           ..write(')'))
@@ -351,10 +351,10 @@ class Watche extends DataClass implements Insertable<Watche> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Watche && other.id == this.id && other.name == this.name);
+      (other is Watch && other.id == this.id && other.name == this.name);
 }
 
-class WatchesCompanion extends UpdateCompanion<Watche> {
+class WatchesCompanion extends UpdateCompanion<Watch> {
   final Value<int> id;
   final Value<String> name;
   const WatchesCompanion({
@@ -365,7 +365,7 @@ class WatchesCompanion extends UpdateCompanion<Watche> {
     this.id = const Value.absent(),
     required String name,
   }) : name = Value(name);
-  static Insertable<Watche> custom({
+  static Insertable<Watch> custom({
     Expression<int>? id,
     Expression<String>? name,
   }) {
@@ -1336,7 +1336,7 @@ typedef $$WatchesTableUpdateCompanionBuilder = WatchesCompanion Function({
 });
 
 final class $$WatchesTableReferences
-    extends BaseReferences<_$AppDatabase, $WatchesTable, Watche> {
+    extends BaseReferences<_$AppDatabase, $WatchesTable, Watch> {
   $$WatchesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$OffsetRatesTable, List<OffsetRate>>
@@ -1469,14 +1469,14 @@ class $$WatchesTableTableManager
         RootTableManager<
           _$AppDatabase,
           $WatchesTable,
-          Watche,
+          Watch,
           $$WatchesTableFilterComposer,
           $$WatchesTableOrderingComposer,
           $$WatchesTableAnnotationComposer,
           $$WatchesTableCreateCompanionBuilder,
           $$WatchesTableUpdateCompanionBuilder,
-          (Watche, $$WatchesTableReferences),
-          Watche,
+          (Watch, $$WatchesTableReferences),
+          Watch,
           PrefetchHooks Function({bool offsetRatesRefs})
         > {
   $$WatchesTableTableManager(_$AppDatabase db, $WatchesTable table)
@@ -1501,7 +1501,7 @@ class $$WatchesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$WatchesTable, Watche>(table),
+                  e.readTable<$WatchesTable, Watch>(table),
                   $$WatchesTableReferences(db, table, e),
                 ),
               )
@@ -1515,7 +1515,7 @@ class $$WatchesTableTableManager
                 return [
                   if (offsetRatesRefs)
                     await $_getPrefetchedDataByColumns<
-                      Watche,
+                      Watch,
                       $WatchesTable,
                       OffsetRate,
                       $OffsetRatesTable
@@ -1544,14 +1544,14 @@ typedef $$WatchesTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $WatchesTable,
-      Watche,
+      Watch,
       $$WatchesTableFilterComposer,
       $$WatchesTableOrderingComposer,
       $$WatchesTableAnnotationComposer,
       $$WatchesTableCreateCompanionBuilder,
       $$WatchesTableUpdateCompanionBuilder,
-      (Watche, $$WatchesTableReferences),
-      Watche,
+      (Watch, $$WatchesTableReferences),
+      Watch,
       PrefetchHooks Function({bool offsetRatesRefs})
     >;
 typedef $$PositionsTableCreateCompanionBuilder = PositionsCompanion Function({

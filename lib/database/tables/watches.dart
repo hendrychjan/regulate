@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+@DataClassName('Watch')
 class Watches extends Table {
   IntColumn get id => integer().autoIncrement()();
 

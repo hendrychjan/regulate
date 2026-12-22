@@ -3,7 +3,7 @@ import 'package:regulate/components/input/select_form_field.dart';
 import 'package:regulate/controllers/app_controller.dart';
 
 class SettingsForm extends StatefulWidget {
-  const SettingsForm({super.key});
+  const new({super.key});
 
   @override
   State<SettingsForm> createState() => _SettingsFormState();

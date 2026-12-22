@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:regulate/database/app_database.dart';
 import 'package:regulate/repository/settings_repository.dart';
+import 'package:regulate/repository/watches_repository.dart';
 import 'package:regulate/services/settings_service.dart';
 
 class AppController extends GetxController {
@@ -12,11 +13,13 @@ class AppController extends GetxController {
 
   // Repositories
   late final SettingsRepository settingsRepository;
+  late final WatchesRepository watchesRepository;
 
   // Services
   SettingsService settingsService = SettingsService();
 
   AppController() {
     settingsRepository = SettingsRepository(db);
+    watchesRepository = WatchesRepository(db);
   }
 }

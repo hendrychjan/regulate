@@ -4,7 +4,7 @@ import 'package:regulate/database/app_database.dart';
 class SettingsRepository {
   final AppDatabase _db;
 
-  SettingsRepository(this._db);
+  new(this._db);
 
   /// Save (create or update) an app settings preset
   Future<void> save(AppSetting appSetting) async {
