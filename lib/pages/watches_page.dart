@@ -81,6 +81,7 @@ class WatchesPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text("Watches"), centerTitle: true),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'watches-add-fab',
         onPressed: _openCreateDialog,
         child: Icon(Icons.add),
       ),

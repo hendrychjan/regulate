@@ -21,11 +21,6 @@ class AppDatabase extends _$AppDatabase {
     onCreate: (Migrator m) async {
       await m.createAll();
     },
-    // onUpgrade: (Migrator m, int from, int to) async {
-    //   if (from < 2) {
-    //     await m.addColumn(tags, tags.goal);
-    //   }
-    // },
   );
 
   static QueryExecutor _openConnection() {

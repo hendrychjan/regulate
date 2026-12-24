@@ -8,7 +8,7 @@ class OffsetRates extends Table {
   /// Offset rate in a given position
   RealColumn get offsetRate => real().nullable()();
 
-  /// Optinally if this is an offset measurement for a given position
+  /// The watch position that the offset was measured for
   IntColumn get measuredPosition => integer().references(Positions, #id)();
 
   /// The watch that this offset measurement belongs to

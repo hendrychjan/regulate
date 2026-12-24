@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 import 'package:regulate/database/app_database.dart';
+import 'package:regulate/repository/offset_rate_repository.dart';
+import 'package:regulate/repository/positions_repository.dart';
 import 'package:regulate/repository/settings_repository.dart';
 import 'package:regulate/repository/watches_repository.dart';
 import 'package:regulate/services/settings_service.dart';
@@ -12,6 +14,8 @@ class AppController extends GetxController {
   AppDatabase db = AppDatabase();
 
   // Repositories
+  late final OffsetRateRepository offsetRateRepository;
+  late final PositionsRepository positionsRepository;
   late final SettingsRepository settingsRepository;
   late final WatchesRepository watchesRepository;
 
@@ -19,6 +23,8 @@ class AppController extends GetxController {
   SettingsService settingsService = SettingsService();
 
   AppController() {
+    offsetRateRepository = OffsetRateRepository(db);
+    positionsRepository = PositionsRepository(db);
     settingsRepository = SettingsRepository(db);
     watchesRepository = WatchesRepository(db);
   }

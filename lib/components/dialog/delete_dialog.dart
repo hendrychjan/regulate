@@ -27,8 +27,8 @@ class DeleteDialog<T> extends StatelessWidget {
         ),
         TextButton(
           onPressed: () async {
-            await onDelete(deleteTarget);
             Get.back();
+            await onDelete(deleteTarget);
           },
           child: Text("Delete", style: TextStyle(color: Colors.red)),
         ),

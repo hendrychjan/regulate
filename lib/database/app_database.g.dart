@@ -432,8 +432,20 @@ class $PositionsTable extends Positions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _watchMeta = const VerificationMeta('watch');
   @override
-  List<GeneratedColumn> get $columns => [id, description];
+  late final GeneratedColumn<int> watch = GeneratedColumn<int>(
+    'watch',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES watches (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, description, watch];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -460,6 +472,14 @@ class $PositionsTable extends Positions
     } else if (isInserting) {
       context.missing(_descriptionMeta);
     }
+    if (data.containsKey('watch')) {
+      context.handle(
+        _watchMeta,
+        watch.isAcceptableOrUnknown(data['watch']!, _watchMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_watchMeta);
+    }
     return context;
   }
 
@@ -477,6 +497,10 @@ class $PositionsTable extends Positions
         DriftSqlType.string,
         data['${effectivePrefix}description'],
       )!,
+      watch: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}watch'],
+      )!,
     );
   }
 
@@ -491,17 +515,29 @@ class Position extends DataClass implements Insertable<Position> {
 
   /// Description of the position
   final String description;
-  const Position({required this.id, required this.description});
+
+  /// The watch that this offset measurement belongs to
+  final int watch;
+  const Position({
+    required this.id,
+    required this.description,
+    required this.watch,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['description'] = Variable<String>(description);
+    map['watch'] = Variable<int>(watch);
     return map;
   }
 
   PositionsCompanion toCompanion(bool nullToAbsent) {
-    return PositionsCompanion(id: Value(id), description: Value(description));
+    return PositionsCompanion(
+      id: Value(id),
+      description: Value(description),
+      watch: Value(watch),
+    );
   }
 
   factory Position.fromJson(
@@ -512,6 +548,7 @@ class Position extends DataClass implements Insertable<Position> {
     return Position(
       id: serializer.fromJson<int>(json['id']),
       description: serializer.fromJson<String>(json['description']),
+      watch: serializer.fromJson<int>(json['watch']),
     );
   }
   @override
@@ -520,17 +557,22 @@ class Position extends DataClass implements Insertable<Position> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'description': serializer.toJson<String>(description),
+      'watch': serializer.toJson<int>(watch),
     };
   }
 
-  Position copyWith({int? id, String? description}) =>
-      Position(id: id ?? this.id, description: description ?? this.description);
+  Position copyWith({int? id, String? description, int? watch}) => Position(
+    id: id ?? this.id,
+    description: description ?? this.description,
+    watch: watch ?? this.watch,
+  );
   Position copyWithCompanion(PositionsCompanion data) {
     return Position(
       id: data.id.present ? data.id.value : this.id,
       description: data.description.present
           ? data.description.value
           : this.description,
+      watch: data.watch.present ? data.watch.value : this.watch,
     );
   }
 
@@ -538,46 +580,59 @@ class Position extends DataClass implements Insertable<Position> {
   String toString() {
     return (StringBuffer('Position(')
           ..write('id: $id, ')
-          ..write('description: $description')
+          ..write('description: $description, ')
+          ..write('watch: $watch')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, description);
+  int get hashCode => Object.hash(id, description, watch);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Position &&
           other.id == this.id &&
-          other.description == this.description);
+          other.description == this.description &&
+          other.watch == this.watch);
 }
 
 class PositionsCompanion extends UpdateCompanion<Position> {
   final Value<int> id;
   final Value<String> description;
+  final Value<int> watch;
   const PositionsCompanion({
     this.id = const Value.absent(),
     this.description = const Value.absent(),
+    this.watch = const Value.absent(),
   });
   PositionsCompanion.insert({
     this.id = const Value.absent(),
     required String description,
-  }) : description = Value(description);
+    required int watch,
+  }) : description = Value(description),
+       watch = Value(watch);
   static Insertable<Position> custom({
     Expression<int>? id,
     Expression<String>? description,
+    Expression<int>? watch,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (description != null) 'description': description,
+      if (watch != null) 'watch': watch,
     });
   }
 
-  PositionsCompanion copyWith({Value<int>? id, Value<String>? description}) {
+  PositionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? description,
+    Value<int>? watch,
+  }) {
     return PositionsCompanion(
       id: id ?? this.id,
       description: description ?? this.description,
+      watch: watch ?? this.watch,
     );
   }
 
@@ -590,6 +645,9 @@ class PositionsCompanion extends UpdateCompanion<Position> {
     if (description.present) {
       map['description'] = Variable<String>(description.value);
     }
+    if (watch.present) {
+      map['watch'] = Variable<int>(watch.value);
+    }
     return map;
   }
 
@@ -597,7 +655,8 @@ class PositionsCompanion extends UpdateCompanion<Position> {
   String toString() {
     return (StringBuffer('PositionsCompanion(')
           ..write('id: $id, ')
-          ..write('description: $description')
+          ..write('description: $description, ')
+          ..write('watch: $watch')
           ..write(')'))
         .toString();
   }
@@ -849,7 +908,7 @@ class OffsetRate extends DataClass implements Insertable<OffsetRate> {
   /// Offset rate in a given position
   final double? offsetRate;
 
-  /// Optinally if this is an offset measurement for a given position
+  /// The watch position that the offset was measured for
   final int measuredPosition;
 
   /// The watch that this offset measurement belongs to
@@ -1339,6 +1398,24 @@ final class $$WatchesTableReferences
     extends BaseReferences<_$AppDatabase, $WatchesTable, Watch> {
   $$WatchesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
+  static MultiTypedResultKey<$PositionsTable, List<Position>>
+  _positionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.positions,
+    aliasName: 'watches__id__positions__watch',
+  );
+
+  $$PositionsTableProcessedTableManager get positionsRefs {
+    final manager = $$PositionsTableTableManager(
+      $_db,
+      $_db.positions,
+    ).filter((f) => f.watch.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_positionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$OffsetRatesTable, List<OffsetRate>>
   _offsetRatesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.offsetRates,
@@ -1376,6 +1453,31 @@ class $$WatchesTableFilterComposer
     column: $table.name,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> positionsRefs(
+    Expression<bool> Function($$PositionsTableFilterComposer f) f,
+  ) {
+    final $$PositionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.positions,
+      getReferencedColumn: (t) => t.watch,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PositionsTableFilterComposer(
+            $db: $db,
+            $table: $db.positions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<bool> offsetRatesRefs(
     Expression<bool> Function($$OffsetRatesTableFilterComposer f) f,
@@ -1438,6 +1540,31 @@ class $$WatchesTableAnnotationComposer
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
+  Expression<T> positionsRefs<T extends Object>(
+    Expression<T> Function($$PositionsTableAnnotationComposer a) f,
+  ) {
+    final $$PositionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.positions,
+      getReferencedColumn: (t) => t.watch,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PositionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.positions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> offsetRatesRefs<T extends Object>(
     Expression<T> Function($$OffsetRatesTableAnnotationComposer a) f,
   ) {
@@ -1477,7 +1604,7 @@ class $$WatchesTableTableManager
           $$WatchesTableUpdateCompanionBuilder,
           (Watch, $$WatchesTableReferences),
           Watch,
-          PrefetchHooks Function({bool offsetRatesRefs})
+          PrefetchHooks Function({bool positionsRefs, bool offsetRatesRefs})
         > {
   $$WatchesTableTableManager(_$AppDatabase db, $WatchesTable table)
     : super(
@@ -1506,36 +1633,61 @@ class $$WatchesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({offsetRatesRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (offsetRatesRefs) db.offsetRates],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (offsetRatesRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Watch,
-                      $WatchesTable,
-                      OffsetRate,
-                      $OffsetRatesTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$WatchesTableReferences
-                          ._offsetRatesRefsTable(db),
-                      managerFromTypedResult: (p0) => $$WatchesTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).offsetRatesRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'watch',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({positionsRefs = false, offsetRatesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (positionsRefs) db.positions,
+                    if (offsetRatesRefs) db.offsetRates,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (positionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Watch,
+                          $WatchesTable,
+                          Position,
+                          $PositionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$WatchesTableReferences
+                              ._positionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$WatchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).positionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'watch',
+                          typedResults: items,
+                        ),
+                      if (offsetRatesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Watch,
+                          $WatchesTable,
+                          OffsetRate,
+                          $OffsetRatesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$WatchesTableReferences
+                              ._offsetRatesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$WatchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).offsetRatesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'watch',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -1552,20 +1704,39 @@ typedef $$WatchesTableProcessedTableManager =
       $$WatchesTableUpdateCompanionBuilder,
       (Watch, $$WatchesTableReferences),
       Watch,
-      PrefetchHooks Function({bool offsetRatesRefs})
+      PrefetchHooks Function({bool positionsRefs, bool offsetRatesRefs})
     >;
 typedef $$PositionsTableCreateCompanionBuilder = PositionsCompanion Function({
   Value<int> id,
   required String description,
+  required int watch,
 });
 typedef $$PositionsTableUpdateCompanionBuilder = PositionsCompanion Function({
   Value<int> id,
   Value<String> description,
+  Value<int> watch,
 });
 
 final class $$PositionsTableReferences
     extends BaseReferences<_$AppDatabase, $PositionsTable, Position> {
   $$PositionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $WatchesTable _watchTable(_$AppDatabase db) =>
+      db.watches.createAlias('positions__watch__watches__id');
+
+  $$WatchesTableProcessedTableManager get watch {
+    final $_column = $_itemColumn<int>('watch')!;
+
+    final manager = $$WatchesTableTableManager(
+      $_db,
+      $_db.watches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_watchTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$OffsetRatesTable, List<OffsetRate>>
   _offsetRatesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
@@ -1604,6 +1775,29 @@ class $$PositionsTableFilterComposer
     column: $table.description,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$WatchesTableFilterComposer get watch {
+    final $$WatchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.watch,
+      referencedTable: $db.watches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WatchesTableFilterComposer(
+            $db: $db,
+            $table: $db.watches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> offsetRatesRefs(
     Expression<bool> Function($$OffsetRatesTableFilterComposer f) f,
@@ -1649,6 +1843,29 @@ class $$PositionsTableOrderingComposer
     column: $table.description,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$WatchesTableOrderingComposer get watch {
+    final $$WatchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.watch,
+      referencedTable: $db.watches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WatchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.watches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$PositionsTableAnnotationComposer
@@ -1667,6 +1884,29 @@ class $$PositionsTableAnnotationComposer
     column: $table.description,
     builder: (column) => column,
   );
+
+  $$WatchesTableAnnotationComposer get watch {
+    final $$WatchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.watch,
+      referencedTable: $db.watches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WatchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.watches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> offsetRatesRefs<T extends Object>(
     Expression<T> Function($$OffsetRatesTableAnnotationComposer a) f,
@@ -1707,7 +1947,7 @@ class $$PositionsTableTableManager
           $$PositionsTableUpdateCompanionBuilder,
           (Position, $$PositionsTableReferences),
           Position,
-          PrefetchHooks Function({bool offsetRatesRefs})
+          PrefetchHooks Function({bool watch, bool offsetRatesRefs})
         > {
   $$PositionsTableTableManager(_$AppDatabase db, $PositionsTable table)
     : super(
@@ -1720,14 +1960,26 @@ class $$PositionsTableTableManager
               $$PositionsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$PositionsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<String> description = const Value.absent(),
-          }) => PositionsCompanion(id: id, description: description),
-          createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            required String description,
-          }) => PositionsCompanion.insert(id: id, description: description),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> description = const Value.absent(),
+                Value<int> watch = const Value.absent(),
+              }) => PositionsCompanion(
+                id: id,
+                description: description,
+                watch: watch,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String description,
+                required int watch,
+              }) => PositionsCompanion.insert(
+                id: id,
+                description: description,
+                watch: watch,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
@@ -1736,11 +1988,41 @@ class $$PositionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({offsetRatesRefs = false}) {
+          prefetchHooksCallback: ({watch = false, offsetRatesRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [if (offsetRatesRefs) db.offsetRates],
-              addJoins: null,
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (watch) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.watch,
+                        referencedTable: $$PositionsTableReferences._watchTable(
+                          db,
+                        ),
+                        referencedColumn: $$PositionsTableReferences
+                            ._watchTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (offsetRatesRefs)
@@ -1783,7 +2065,7 @@ typedef $$PositionsTableProcessedTableManager =
       $$PositionsTableUpdateCompanionBuilder,
       (Position, $$PositionsTableReferences),
       Position,
-      PrefetchHooks Function({bool offsetRatesRefs})
+      PrefetchHooks Function({bool watch, bool offsetRatesRefs})
     >;
 typedef $$OffsetRatesTableCreateCompanionBuilder =
     OffsetRatesCompanion Function({

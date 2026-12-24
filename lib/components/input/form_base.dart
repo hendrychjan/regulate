@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:regulate/components/dialog/delete_dialog.dart';
 import 'package:get/get.dart';
 
-enum FormViewType { fullscreen, dialog }
+enum FormViewType { fullscreen, dialog, inline }
 
 class FormConfig<T> {
   /// Form control field
@@ -127,6 +127,20 @@ class _FormBaseState<T> extends State<FormBase<T>> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.config.viewType == FormViewType.inline) {
+      if (loading) {
+        return const Center(child: CircularProgressIndicator());
+      }
+
+      return SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: widget.config.formKey,
+          child: widget.formFieldsBuilder(),
+        ),
+      );
+    }
+
     if (widget.config.viewType == FormViewType.fullscreen) {
       // === Fulscreen variant ===
       return Scaffold(
