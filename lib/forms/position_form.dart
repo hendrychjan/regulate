@@ -62,7 +62,7 @@ class _PositionFormState extends State<PositionForm> {
           controller: _descriptionController,
           decoration: const InputDecoration(
             labelText: 'Position description',
-            prefixIcon: Icon(Icons.my_location),
+            prefixIcon: Icon(Icons.screen_rotation),
             border: OutlineInputBorder(),
           ),
           validator: (value) {

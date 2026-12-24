@@ -167,7 +167,7 @@ class _PositionDetailPageState extends State<PositionDetailPage>
             initialValue: _position.description,
             decoration: const InputDecoration(
               labelText: 'Position description',
-              prefixIcon: Icon(Icons.my_location),
+              prefixIcon: Icon(Icons.screen_rotation),
               border: OutlineInputBorder(),
             ),
             validator: (value) {

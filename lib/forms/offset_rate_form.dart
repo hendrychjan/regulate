@@ -86,7 +86,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           enabled: false,
           decoration: const InputDecoration(
             labelText: 'Position',
-            prefixIcon: Icon(Icons.my_location),
+            prefixIcon: Icon(Icons.screen_rotation),
             border: OutlineInputBorder(),
           ),
         ),

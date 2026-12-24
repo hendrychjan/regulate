@@ -40,7 +40,7 @@ class _RootPageState extends State<RootPage> {
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.watch), label: 'Watches'),
           BottomNavigationBarItem(
-            icon: Icon(Icons.keyboard_double_arrow_down),
+            icon: Icon(Icons.screen_rotation),
             label: 'Positions',
           ),
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
