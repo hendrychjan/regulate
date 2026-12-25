@@ -1,18 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
-class DeleteDialog<T> extends StatelessWidget {
+class DeleteDialog extends StatelessWidget {
   final String titleText;
   final String contentText;
-  final Future<void> Function(T deleteTarget) onDelete;
-  final T deleteTarget;
 
   const DeleteDialog({
     super.key,
     required this.titleText,
     required this.contentText,
-    required this.onDelete,
-    required this.deleteTarget,
   });
 
   @override
@@ -22,14 +18,11 @@ class DeleteDialog<T> extends StatelessWidget {
       content: Text(contentText),
       actions: [
         TextButton(
-          onPressed: Get.back,
+          onPressed: () => Get.back<void>(),
           child: Text("Cancel", style: TextStyle(color: Colors.grey)),
         ),
         TextButton(
-          onPressed: () async {
-            Get.back();
-            await onDelete(deleteTarget);
-          },
+          onPressed: () => Get.back<bool>(result: true),
           child: Text("Delete", style: TextStyle(color: Colors.red)),
         ),
       ],

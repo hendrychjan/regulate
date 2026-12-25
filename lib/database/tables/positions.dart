@@ -8,5 +8,6 @@ class Positions extends Table {
   TextColumn get description => text().withLength(min: 1)();
 
   /// The watch that this offset measurement belongs to
-  IntColumn get watch => integer().references(Watches, #id)();
+  IntColumn get watch =>
+      integer().references(Watches, #id, onDelete: KeyAction.cascade)();
 }

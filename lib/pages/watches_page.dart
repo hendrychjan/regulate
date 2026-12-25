@@ -24,7 +24,6 @@ class WatchesPage extends StatelessWidget {
   /// Delete a watch from the database
   Future<void> _handleDeleteWatch(Watch watch) async {
     await _watchesRepository.delete(watch);
-    Get.back();
   }
 
   /// Open a dialog for creating a new watch

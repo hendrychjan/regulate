@@ -4,6 +4,7 @@ import 'package:regulate/repository/offset_rate_repository.dart';
 import 'package:regulate/repository/positions_repository.dart';
 import 'package:regulate/repository/settings_repository.dart';
 import 'package:regulate/repository/watches_repository.dart';
+import 'package:regulate/services/offset_service.dart';
 import 'package:regulate/services/settings_service.dart';
 
 class AppController extends GetxController {
@@ -20,9 +21,13 @@ class AppController extends GetxController {
   late final WatchesRepository watchesRepository;
 
   // Services
+  late final OffsetService offsetService;
   SettingsService settingsService = SettingsService();
 
   AppController() {
+    offsetService = OffsetService(
+      () => settingsService.appSetting.useNetworkTime,
+    );
     offsetRateRepository = OffsetRateRepository(db);
     positionsRepository = PositionsRepository(db);
     settingsRepository = SettingsRepository(db);

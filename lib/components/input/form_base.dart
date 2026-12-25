@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:regulate/components/dialog/delete_dialog.dart';
 import 'package:get/get.dart';
+import 'package:regulate/components/dialog/delete_dialog.dart';
 
 enum FormViewType { fullscreen, dialog, inline }
 
@@ -25,7 +25,8 @@ class FormConfig<T> {
 
   /// Handler function for when a delete event is fired and confirmed by user.
   ///
-  /// If supplied, the "delete" button in appbar is shown
+  /// If supplied, the delete button is shown. This callback should perform the
+  /// deletion only; FormBase closes non-inline forms after it completes.
   final Future<void> Function(T)? onDelete;
 
   FormConfig({
@@ -69,6 +70,7 @@ class _FormBaseState<T> extends State<FormBase<T>> {
 
   /// Sugar for setting the state for loading to true
   void startLoading() {
+    if (!mounted || loading) return;
     setState(() {
       loading = true;
     });
@@ -76,6 +78,7 @@ class _FormBaseState<T> extends State<FormBase<T>> {
 
   /// Sugar for setting the state for loading to false
   void stopLoading() {
+    if (!mounted || !loading) return;
     setState(() {
       loading = false;
     });
@@ -83,6 +86,7 @@ class _FormBaseState<T> extends State<FormBase<T>> {
 
   /// Validate fields and fire the provided submit handler
   void _handleSubmit() async {
+    if (loading) return;
     if (!widget.config.formKey.currentState!.validate()) return;
 
     startLoading();
@@ -93,23 +97,35 @@ class _FormBaseState<T> extends State<FormBase<T>> {
     T object = widget.formToObjectMapper(widget.config.initialValue);
 
     // Submit with the new version
-    await widget.config.onSubmit(object);
-
-    stopLoading();
+    try {
+      await widget.config.onSubmit(object);
+    } finally {
+      // Submit handlers may close this form before their Future completes.
+      stopLoading();
+    }
   }
 
   /// Show a delete confirmation dialog and fire the provided delete handler
-  void _handleDelete() {
-    if (widget.config.initialValue == null) return;
+  Future<void> _handleDelete() async {
+    if (loading || widget.config.initialValue == null) return;
 
-    Get.dialog(
-      DeleteDialog<T>(
+    final confirmed = await Get.dialog<bool>(
+      const DeleteDialog(
         titleText: "Delete?",
         contentText: "The item will be permanently deleted.",
-        onDelete: widget.config.onDelete!,
-        deleteTarget: widget.config.initialValue as T,
       ),
     );
+    if (confirmed != true || !mounted) return;
+
+    startLoading();
+    try {
+      await widget.config.onDelete!(widget.config.initialValue as T);
+      if (mounted && widget.config.viewType != FormViewType.inline) {
+        Get.back<void>();
+      }
+    } finally {
+      stopLoading();
+    }
   }
 
   @override
@@ -184,7 +200,7 @@ class _FormBaseState<T> extends State<FormBase<T>> {
             : Center(child: CircularProgressIndicator()),
         actions: [
           TextButton(
-            onPressed: Get.back,
+            onPressed: () => Get.back<void>(),
             child: Text("Cancel", style: TextStyle(color: Colors.grey)),
           ),
           TextButton(

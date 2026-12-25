@@ -24,7 +24,25 @@ class WatchesRepository {
 
   /// Delete this watch
   Future<void> delete(Watch watch) async {
-    await (_db.delete(_db.watches)..whereSamePrimaryKey(watch)).go();
+    await _db.transaction(() async {
+      final positions = await (_db.select(
+        _db.positions,
+      )..where((position) => position.watch.equals(watch.id))).get();
+      final positionIds = positions.map((position) => position.id).toList();
+
+      await (_db.delete(
+        _db.offsetRates,
+      )..where((rate) => rate.watch.equals(watch.id))).go();
+      if (positionIds.isNotEmpty) {
+        await (_db.delete(
+          _db.offsetRates,
+        )..where((rate) => rate.measuredPosition.isIn(positionIds))).go();
+      }
+      await (_db.delete(
+        _db.positions,
+      )..where((position) => position.watch.equals(watch.id))).go();
+      await (_db.delete(_db.watches)..whereSamePrimaryKey(watch)).go();
+    });
   }
 
   /// Get all watches

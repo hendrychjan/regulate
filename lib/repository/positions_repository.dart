@@ -23,7 +23,12 @@ class PositionsRepository {
 
   /// Delete this position.
   Future<void> delete(Position position) async {
-    await (_db.delete(_db.positions)..whereSamePrimaryKey(position)).go();
+    await _db.transaction(() async {
+      await (_db.delete(
+        _db.offsetRates,
+      )..where((rate) => rate.measuredPosition.equals(position.id))).go();
+      await (_db.delete(_db.positions)..whereSamePrimaryKey(position)).go();
+    });
   }
 
   /// Get all positions for the given watch.

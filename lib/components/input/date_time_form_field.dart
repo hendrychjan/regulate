@@ -41,7 +41,7 @@ class DateTimeFormField extends StatelessWidget {
     );
 
     // No value was selected - exit
-    if (selectedDate == null) return;
+    if (selectedDate == null || !context.mounted) return;
 
     // Let the user pick a time
     final selectedTime = await showTimePicker(
@@ -50,7 +50,7 @@ class DateTimeFormField extends StatelessWidget {
     );
 
     // No value was selected - exit
-    if (selectedTime == null) return;
+    if (selectedTime == null || !context.mounted) return;
 
     // Combine the selected date and time
     final selectedDateTime = DateTime(

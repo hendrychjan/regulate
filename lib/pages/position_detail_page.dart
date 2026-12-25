@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:regulate/components/input/form_base.dart';
@@ -21,6 +22,8 @@ class PositionDetailPage extends StatefulWidget {
 
 class _PositionDetailPageState extends State<PositionDetailPage>
     with SingleTickerProviderStateMixin {
+  static final _measurementDateTimeFormat = DateFormat('y-MM-dd HH:mm:ss');
+
   final GlobalKey<FormState> _positionFormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> _createOffsetRateFormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> _updateOffsetRateFormKey = GlobalKey<FormState>();
@@ -69,22 +72,23 @@ class _PositionDetailPageState extends State<PositionDetailPage>
   }
 
   Future<void> _confirmDeletePosition() async {
-    await Get.dialog<void>(
+    final confirmed = await Get.dialog<bool>(
       AlertDialog(
         title: const Text('Delete position?'),
         content: const Text('The position will be permanently deleted.'),
         actions: [
-          TextButton(onPressed: Get.back, child: const Text('Cancel')),
           TextButton(
-            onPressed: () async {
-              Get.back();
-              await _deletePosition(_position);
-            },
+            onPressed: () => Get.back<bool>(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Get.back<bool>(result: true),
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
     );
+    if (confirmed == true) await _deletePosition(_position);
   }
 
   Future<void> _saveOffsetRate(OffsetRate offsetRate) async {
@@ -94,7 +98,6 @@ class _PositionDetailPageState extends State<PositionDetailPage>
 
   Future<void> _deleteOffsetRate(OffsetRate offsetRate) async {
     await AppController.to.offsetRateRepository.delete(offsetRate);
-    Get.back();
   }
 
   void _openOffsetRateForm({OffsetRate? offsetRate}) {
@@ -211,11 +214,15 @@ class _PositionDetailPageState extends State<PositionDetailPage>
           itemBuilder: (context, index) {
             final rate = rates[index];
             final details = <String>[];
-            if (rate.preciseTimeStart != null || rate.preciseTimeEnd != null) {
+            final hasTimedStart =
+                rate.preciseTimeStart != null || rate.watchTimeStart != null;
+            if (hasTimedStart) {
               details.add(
                 'Precise: ${_formatTime(rate.preciseTimeStart)} – '
                 '${_formatTime(rate.preciseTimeEnd)}',
               );
+            } else if (rate.preciseTimeEnd != null) {
+              details.add('Recorded: ${_formatTime(rate.preciseTimeEnd)}');
             }
             if (rate.watchTimeStart != null || rate.watchTimeEnd != null) {
               details.add(
@@ -225,10 +232,20 @@ class _PositionDetailPageState extends State<PositionDetailPage>
             }
 
             return ListTile(
-              title: Text('Offset rate: ${rate.offsetRate ?? 'Not set'}'),
+              title: Text(
+                rate.offsetRate == null
+                    ? 'Offset rate: Not calculated'
+                    : 'Offset rate: ${rate.offsetRate!.toStringAsFixed(2)} s/day',
+              ),
               subtitle: details.isEmpty ? null : Text(details.join('\n')),
               isThreeLine: details.length > 1,
-              trailing: const Icon(Icons.arrow_right),
+              trailing: Chip(
+                label: Text(_measurementState(rate)),
+                backgroundColor: _measurementStateColor(
+                  _measurementState(rate),
+                ),
+                visualDensity: VisualDensity.compact,
+              ),
               onTap: () => _openOffsetRateForm(offsetRate: rate),
             );
           },
@@ -239,7 +256,20 @@ class _PositionDetailPageState extends State<PositionDetailPage>
 
   String _formatTime(DateTime? time) {
     if (time == null) return '—';
-    return time.toLocal().toString();
+    return _measurementDateTimeFormat.format(time.toLocal());
+  }
+
+  String _measurementState(OffsetRate rate) {
+    return AppController.to.offsetService.getMeasurementState(rate);
+  }
+
+  Color _measurementStateColor(String state) {
+    final scheme = Theme.of(context).colorScheme;
+    return switch (state) {
+      'Finished' => scheme.primaryContainer,
+      'In progress' => scheme.tertiaryContainer,
+      _ => scheme.surfaceContainerHighest,
+    };
   }
 
   @override

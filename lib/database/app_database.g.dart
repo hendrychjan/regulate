@@ -441,7 +441,7 @@ class $PositionsTable extends Positions
     type: DriftSqlType.int,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES watches (id)',
+      'REFERENCES watches (id) ON DELETE CASCADE',
     ),
   );
   @override
@@ -703,7 +703,7 @@ class $OffsetRatesTable extends OffsetRates
     type: DriftSqlType.int,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES positions (id)',
+      'REFERENCES positions (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _watchMeta = const VerificationMeta('watch');
@@ -715,7 +715,7 @@ class $OffsetRatesTable extends OffsetRates
     type: DriftSqlType.int,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES watches (id)',
+      'REFERENCES watches (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _preciseTimeStartMeta = const VerificationMeta(
@@ -905,7 +905,7 @@ class $OffsetRatesTable extends OffsetRates
 class OffsetRate extends DataClass implements Insertable<OffsetRate> {
   final int id;
 
-  /// Offset rate in a given position
+  /// Offset rate in a given position (in seconds per day)
   final double? offsetRate;
 
   /// The watch position that the offset was measured for
@@ -1242,6 +1242,30 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     positions,
     offsetRates,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'watches',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('positions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'positions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('offset_rates', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'watches',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('offset_rates', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$AppSettingsTableCreateCompanionBuilder =
