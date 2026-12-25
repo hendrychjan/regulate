@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:regulate/database/app_database.dart';
 import 'package:regulate/repository/offset_rate_repository.dart';
 import 'package:regulate/repository/positions_repository.dart';
@@ -7,9 +6,16 @@ import 'package:regulate/repository/watches_repository.dart';
 import 'package:regulate/services/offset_service.dart';
 import 'package:regulate/services/settings_service.dart';
 
-class AppController extends GetxController {
-  /// Global shortcut to app controller singleton
-  static AppController get to => Get.find<AppController>();
+class AppController {
+  static AppController? _instance;
+
+  static AppController get to {
+    final instance = _instance;
+    if (instance == null) {
+      throw StateError('AppController has not been initialized');
+    }
+    return instance;
+  }
 
   /// Drift database service
   AppDatabase db = AppDatabase();
@@ -32,5 +38,6 @@ class AppController extends GetxController {
     positionsRepository = PositionsRepository(db);
     settingsRepository = SettingsRepository(db);
     watchesRepository = WatchesRepository(db);
+    _instance = this;
   }
 }

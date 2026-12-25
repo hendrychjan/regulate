@@ -1,10 +1,9 @@
-import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:regulate/pages/root_page.dart';
 import 'package:regulate/services/init_service.dart';
 
 class InitPage extends StatefulWidget {
-  const new({super.key});
+  const InitPage({super.key});
 
   @override
   State<InitPage> createState() => _InitPageState();
@@ -23,7 +22,10 @@ class _InitPageState extends State<InitPage> {
 
     if (!mounted) return;
 
-    Get.offAll(() => const RootPage());
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const RootPage()),
+      (_) => false,
+    );
   }
 
   @override

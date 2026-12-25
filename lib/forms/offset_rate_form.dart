@@ -1,5 +1,4 @@
 import 'package:intl/intl.dart';
-import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:regulate/components/input/form_base.dart';
 import 'package:regulate/controllers/app_controller.dart';
@@ -45,7 +44,6 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
   DateTime? _watchTimeStart;
   DateTime? _preciseTimeEnd;
   DateTime? _watchTimeEnd;
-  bool _isFinishingMeasurement = false;
   bool _isTimedModeLocked = false;
 
   @override
@@ -70,11 +68,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
     _watchTimeEndController.text = _formatDateTime(_watchTimeEnd);
     _syncCalculatedRate();
 
-    if (_hasStarted) {
-      _mode = _OffsetRateEntryMode.timed;
-      _isFinishingMeasurement = true;
-      _isTimedModeLocked = true;
-    } else if (initial.offsetRate != null) {
+    if (initial.offsetRate != null) {
       // Manual measurements are identified by their rate and recorded date.
       _mode = _OffsetRateEntryMode.manual;
       _offsetRateController.text = initial.offsetRate.toString();
@@ -84,10 +78,6 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
       _isTimedModeLocked = _hasAnyTiming(initial);
     }
   }
-
-  bool get _hasStarted => _preciseTimeStart != null || _watchTimeStart != null;
-
-  bool get _hasFinished => _preciseTimeEnd != null && _watchTimeEnd != null;
 
   bool _hasAnyTiming(OffsetRate value) =>
       value.preciseTimeStart != null ||
@@ -101,9 +91,24 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
   String get _preciseTimeSource =>
       AppController.to.offsetService.currentPreciseTimeSource;
 
+  String _formatCalculatedOffset(double? offsetRate) {
+    if (offsetRate == null) return '';
+
+    final totalSeconds = offsetRate.round().abs();
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+    final sign = offsetRate < 0 ? '-' : '+';
+
+    return '$sign${hours.toString().padLeft(2, '0')}:'
+        '${minutes.toString().padLeft(2, '0')}:'
+        '${seconds.toString().padLeft(2, '0')}';
+  }
+
   void _syncCalculatedRate() {
-    _calculatedRateController.text =
-        _calculateOffsetRate()?.toStringAsFixed(2) ?? '';
+    _calculatedRateController.text = _formatCalculatedOffset(
+      _calculateOffsetRate(),
+    );
   }
 
   Future<void> _setPreciseTimeToNow({required bool isStart}) async {
@@ -131,6 +136,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
   }
 
   Future<void> _pickDateTime({
+    required BuildContext fieldContext,
     required bool isPrecise,
     required bool isStart,
   }) async {
@@ -139,27 +145,28 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
         : (isPrecise ? _preciseTimeEnd : _watchTimeEnd);
     final now = DateTime.now();
     final pickedDate = await showDatePicker(
-      context: context,
+      context: fieldContext,
       initialDate: current ?? now,
       firstDate: DateTime(1900),
       lastDate: DateTime(2100),
     );
-    if (pickedDate == null || !mounted) return;
+    if (pickedDate == null || !mounted || !fieldContext.mounted) return;
 
     final pickedTime = await showTimePicker(
-      context: context,
+      context: fieldContext,
       initialTime: current == null
           ? TimeOfDay.fromDateTime(now)
           : TimeOfDay.fromDateTime(current.toLocal()),
     );
-    if (pickedTime == null || !mounted) return;
+    if (pickedTime == null || !mounted || !fieldContext.mounted) return;
 
     final secondsController = TextEditingController(
       text: (current?.toLocal().second ?? 0).toString().padLeft(2, '0'),
     );
     String? secondsError;
-    final pickedSeconds = await Get.dialog<int>(
-      StatefulBuilder(
+    final pickedSeconds = await showDialog<int>(
+      context: fieldContext,
+      builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
           title: const Text('Enter seconds'),
           content: TextField(
@@ -174,7 +181,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           ),
           actions: [
             TextButton(
-              onPressed: () => Get.back<int>(),
+              onPressed: () => Navigator.of(dialogContext).pop(),
               child: const Text('Cancel'),
             ),
             TextButton(
@@ -186,7 +193,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
                   });
                   return;
                 }
-                Get.back<int>(result: value);
+                Navigator.of(dialogContext).pop(value);
               },
               child: const Text('OK'),
             ),
@@ -317,7 +324,11 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
       readOnly: true,
       enabled: enabled,
       onTap: enabled
-          ? () => _pickDateTime(isPrecise: isPrecise, isStart: isStart)
+          ? () => _pickDateTime(
+              fieldContext: context,
+              isPrecise: isPrecise,
+              isStart: isStart,
+            )
           : null,
       validator: validator,
       decoration: InputDecoration(
@@ -397,16 +408,6 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
   }
 
   Widget _buildTimedFields() {
-    final canEditPreciseStart =
-        !_isFinishingMeasurement ||
-        (_preciseTimeStart == null &&
-            _preciseTimeEnd == null &&
-            _watchTimeEnd == null);
-    final canEditWatchStart =
-        !_isFinishingMeasurement ||
-        (_watchTimeStart == null &&
-            _preciseTimeEnd == null &&
-            _watchTimeEnd == null);
     return Column(
       children: [
         const Align(
@@ -423,7 +424,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           controller: _preciseTimeStartController,
           isPrecise: true,
           isStart: true,
-          enabled: canEditPreciseStart,
+          enabled: true,
           showCurrentTimeButton: true,
           validator: _validatePreciseStart,
         ),
@@ -434,7 +435,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           controller: _watchTimeStartController,
           isPrecise: false,
           isStart: true,
-          enabled: canEditWatchStart,
+          enabled: true,
           validator: _validateWatchStart,
         ),
         const SizedBox(height: 16),
@@ -463,7 +464,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           controller: _calculatedRateController,
           enabled: false,
           decoration: const InputDecoration(
-            labelText: 'Calculated offset rate (seconds per day)',
+            labelText: 'Calculated offset (±HH:MM:SS)',
             border: OutlineInputBorder(),
             prefixIcon: Icon(Icons.speed),
           ),
@@ -567,4 +568,6 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
       formFieldsBuilder: _buildFormFields,
     );
   }
+
+  bool get _hasFinished => _preciseTimeEnd != null && _watchTimeEnd != null;
 }

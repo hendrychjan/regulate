@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:regulate/components/input/form_base.dart';
 import 'package:regulate/controllers/app_controller.dart';
@@ -27,26 +26,35 @@ class _PositionsPageState extends State<PositionsPage> {
 
   Future<void> _handleSavePosition(Position position) async {
     await _positionsRepository.save(position);
-    Get.back();
   }
 
-  void _openCreateDialog(Watch watch) {
-    Get.to(
-      () => PositionForm(
-        watch: watch,
-        config: FormConfig(
-          formKey: createPositionFormKey,
-          title: 'Create a position',
-          submitText: 'Create',
-          onSubmit: _handleSavePosition,
+  void _openCreateDialog(BuildContext context, Watch watch) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => PositionForm(
+          watch: watch,
+          config: FormConfig(
+            formKey: createPositionFormKey,
+            title: 'Create a position',
+            submitText: 'Create',
+            onSubmit: _handleSavePosition,
+          ),
         ),
       ),
-      fullscreenDialog: true,
     );
   }
 
-  void _openPositionDetails(Watch watch, Position position) {
-    Get.to(() => PositionDetailPage(watch: watch, position: position));
+  void _openPositionDetails(
+    BuildContext context,
+    Watch watch,
+    Position position,
+  ) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PositionDetailPage(watch: watch, position: position),
+      ),
+    );
   }
 
   Watch? _resolveSelectedWatch(List<Watch> watches) {
@@ -117,7 +125,7 @@ class _PositionsPageState extends State<PositionsPage> {
           itemBuilder: (context, index) {
             final position = positions[index];
             return GestureDetector(
-              onTap: () => _openPositionDetails(watch, position),
+              onTap: () => _openPositionDetails(context, watch, position),
               child: ListTile(
                 title: Text(position.description),
                 trailing: const Icon(Icons.arrow_right),
@@ -162,7 +170,7 @@ class _PositionsPageState extends State<PositionsPage> {
               ? null
               : FloatingActionButton(
                   heroTag: 'positions-add-fab',
-                  onPressed: () => _openCreateDialog(selectedWatch),
+                  onPressed: () => _openCreateDialog(context, selectedWatch),
                   child: const Icon(Icons.add),
                 ),
           body: selectedWatch == null

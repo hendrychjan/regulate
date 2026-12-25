@@ -1,5 +1,4 @@
 import 'package:intl/intl.dart';
-import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:regulate/components/input/form_base.dart';
 import 'package:regulate/controllers/app_controller.dart';
@@ -72,28 +71,28 @@ class _PositionDetailPageState extends State<PositionDetailPage>
   }
 
   Future<void> _confirmDeletePosition() async {
-    final confirmed = await Get.dialog<bool>(
-      AlertDialog(
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Delete position?'),
         content: const Text('The position will be permanently deleted.'),
         actions: [
           TextButton(
-            onPressed: () => Get.back<bool>(),
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('Cancel'),
           ),
           TextButton(
-            onPressed: () => Get.back<bool>(result: true),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
     );
-    if (confirmed == true) await _deletePosition(_position);
+    if (confirmed == true && mounted) await _deletePosition(_position);
   }
 
   Future<void> _saveOffsetRate(OffsetRate offsetRate) async {
     await AppController.to.offsetRateRepository.save(offsetRate);
-    Get.back();
   }
 
   Future<void> _deleteOffsetRate(OffsetRate offsetRate) async {
@@ -102,22 +101,24 @@ class _PositionDetailPageState extends State<PositionDetailPage>
 
   void _openOffsetRateForm({OffsetRate? offsetRate}) {
     final isEditing = offsetRate != null;
-    Get.to(
-      () => OffsetRateForm(
-        watch: widget.watch,
-        position: _position,
-        config: FormConfig(
-          formKey: isEditing
-              ? _updateOffsetRateFormKey
-              : _createOffsetRateFormKey,
-          title: isEditing ? 'Update measurement' : 'Add measurement',
-          submitText: isEditing ? 'Update' : 'Create',
-          initialValue: offsetRate,
-          onSubmit: _saveOffsetRate,
-          onDelete: isEditing ? _deleteOffsetRate : null,
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => OffsetRateForm(
+          watch: widget.watch,
+          position: _position,
+          config: FormConfig(
+            formKey: isEditing
+                ? _updateOffsetRateFormKey
+                : _createOffsetRateFormKey,
+            title: isEditing ? 'Update measurement' : 'Add measurement',
+            submitText: isEditing ? 'Update' : 'Create',
+            initialValue: offsetRate,
+            onSubmit: _saveOffsetRate,
+            onDelete: isEditing ? _deleteOffsetRate : null,
+          ),
         ),
       ),
-      fullscreenDialog: true,
     );
   }
 
@@ -132,7 +133,7 @@ class _PositionDetailPageState extends State<PositionDetailPage>
               const Text('This position has been deleted.'),
               const SizedBox(height: 12),
               OutlinedButton(
-                onPressed: Get.back,
+                onPressed: () => Navigator.of(context).pop(),
                 child: const Text('Back to positions'),
               ),
             ],

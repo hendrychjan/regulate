@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:regulate/const.dart';
 import 'package:regulate/pages/init_page.dart';
@@ -7,7 +6,6 @@ void main() {
   runApp(
     MaterialApp(
       title: 'Regulate',
-      navigatorKey: Get.key,
       home: const InitPage(),
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(

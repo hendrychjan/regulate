@@ -1,4 +1,3 @@
-import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:regulate/components/input/form_base.dart';
 import 'package:regulate/controllers/app_controller.dart';
@@ -7,7 +6,7 @@ import 'package:regulate/forms/watch_form.dart';
 import 'package:regulate/repository/watches_repository.dart';
 
 class WatchesPage extends StatelessWidget {
-  new({super.key});
+  WatchesPage({super.key});
 
   WatchesRepository get _watchesRepository =>
       AppController.to.watchesRepository;
@@ -18,7 +17,6 @@ class WatchesPage extends StatelessWidget {
   /// Create/update a watch the database
   Future<void> _handleSaveWatch(Watch watch) async {
     await _watchesRepository.save(watch);
-    Get.back();
   }
 
   /// Delete a watch from the database
@@ -27,34 +25,38 @@ class WatchesPage extends StatelessWidget {
   }
 
   /// Open a dialog for creating a new watch
-  void _openCreateDialog() {
-    Get.to(
-      () => WatchForm(
-        config: FormConfig(
-          formKey: createWatchFormKey,
-          title: "Create a watch",
-          submitText: "Create",
-          onSubmit: _handleSaveWatch,
+  void _openCreateDialog(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => WatchForm(
+          config: FormConfig(
+            formKey: createWatchFormKey,
+            title: "Create a watch",
+            submitText: "Create",
+            onSubmit: _handleSaveWatch,
+          ),
         ),
       ),
-      fullscreenDialog: true,
     );
   }
 
   /// Open a dialog for editing watches
-  void _openEditDialog(Watch watch) {
-    Get.to(
-      () => WatchForm(
-        config: FormConfig(
-          formKey: updateWatchFormKey,
-          submitText: "Update",
-          title: "Update a watch",
-          initialValue: watch,
-          onSubmit: _handleSaveWatch,
-          onDelete: _handleDeleteWatch,
+  void _openEditDialog(BuildContext context, Watch watch) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => WatchForm(
+          config: FormConfig(
+            formKey: updateWatchFormKey,
+            submitText: "Update",
+            title: "Update a watch",
+            initialValue: watch,
+            onSubmit: _handleSaveWatch,
+            onDelete: _handleDeleteWatch,
+          ),
         ),
       ),
-      fullscreenDialog: true,
     );
   }
 
@@ -67,7 +69,7 @@ class WatchesPage extends StatelessWidget {
     final watch = watches[index];
 
     return GestureDetector(
-      onTap: () => _openEditDialog(watch),
+      onTap: () => _openEditDialog(context, watch),
       child: ListTile(
         title: Text(watch.name),
         trailing: Icon(Icons.arrow_right),
@@ -81,7 +83,7 @@ class WatchesPage extends StatelessWidget {
       appBar: AppBar(title: Text("Watches"), centerTitle: true),
       floatingActionButton: FloatingActionButton(
         heroTag: 'watches-add-fab',
-        onPressed: _openCreateDialog,
+        onPressed: () => _openCreateDialog(context),
         child: Icon(Icons.add),
       ),
       body: StreamBuilder<List<Watch>>(

@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:get/get.dart';
 import 'package:regulate/components/dialog/delete_dialog.dart';
 
 enum FormViewType { fullscreen, dialog, inline }
@@ -99,6 +98,9 @@ class _FormBaseState<T> extends State<FormBase<T>> {
     // Submit with the new version
     try {
       await widget.config.onSubmit(object);
+      if (mounted && widget.config.viewType != FormViewType.inline) {
+        Navigator.of(context).pop();
+      }
     } finally {
       // Submit handlers may close this form before their Future completes.
       stopLoading();
@@ -109,8 +111,9 @@ class _FormBaseState<T> extends State<FormBase<T>> {
   Future<void> _handleDelete() async {
     if (loading || widget.config.initialValue == null) return;
 
-    final confirmed = await Get.dialog<bool>(
-      const DeleteDialog(
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => const DeleteDialog(
         titleText: "Delete?",
         contentText: "The item will be permanently deleted.",
       ),
@@ -121,7 +124,7 @@ class _FormBaseState<T> extends State<FormBase<T>> {
     try {
       await widget.config.onDelete!(widget.config.initialValue as T);
       if (mounted && widget.config.viewType != FormViewType.inline) {
-        Get.back<void>();
+        Navigator.of(context).pop();
       }
     } finally {
       stopLoading();
@@ -188,19 +191,27 @@ class _FormBaseState<T> extends State<FormBase<T>> {
     } else {
       // === Dialog variant ===
       return AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
+        surfaceTintColor: Colors.transparent,
         title: Text(widget.config.title),
+        scrollable: true,
         content: (!loading)
-            ? Padding(
-                padding: const EdgeInsets.all(16),
+            ? ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
                 child: Form(
                   key: widget.config.formKey,
                   child: widget.formFieldsBuilder(),
                 ),
               )
-            : Center(child: CircularProgressIndicator()),
+            : const SizedBox(
+                width: 240,
+                height: 120,
+                child: Center(child: CircularProgressIndicator()),
+              ),
         actions: [
           TextButton(
-            onPressed: () => Get.back<void>(),
+            onPressed: () => Navigator.of(context).pop(),
             child: Text("Cancel", style: TextStyle(color: Colors.grey)),
           ),
           TextButton(
