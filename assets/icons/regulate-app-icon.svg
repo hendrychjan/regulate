@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Regulate app icon concept</title>
+  <desc id="desc">A centered navy watch face with a visible steel bezel and a blue watchmaker's wrench at the upper right.</desc>
+
+  <rect width="512" height="512" rx="112" fill="#F1F5F9"/>
+  <circle cx="256" cy="256" r="193" fill="#CBD5E1"/>
+  <circle cx="256" cy="256" r="179" fill="#0F2233"/>
+  <circle cx="256" cy="256" r="171" fill="#94A3B8"/>
+  <circle cx="256" cy="256" r="162" fill="#17324D"/>
+
+  <!-- Four bold hour markers and no minute track, to remain clean at small sizes. -->
+  <g fill="#E8EEF2" stroke="#17324D" stroke-width="3" stroke-linejoin="round">
+    <path d="M256 91 L272 132 L256 125 L240 132 Z"/>
+    <path d="M421 256 L380 272 L387 256 L380 240 Z"/>
+    <path d="M256 421 L240 380 L256 387 L272 380 Z"/>
+    <path d="M91 256 L132 240 L125 256 L132 272 Z"/>
+  </g>
+  <g fill="#F8FAFC" stroke="#0F2233" stroke-width="7" stroke-linejoin="round">
+    <path transform="rotate(-45 256 256)" d="M256 268 C250 252 246 230 246 208 L246 187 Q246 176 256 156 Q266 176 266 187 L266 208 C266 230 262 252 256 268 Z"/>
+    <path transform="rotate(45 256 256)" d="M256 268 L247 248 L248 166 L256 112 L264 166 L265 248 Z"/>
+  </g>
+  <circle cx="256" cy="256" r="11" fill="#3B82F6" stroke="#F8FAFC" stroke-width="4"/>
+
+  <!-- Recognizable open-ended watchmaker's wrench, angled over the upper-right bezel. -->
+  <g transform="translate(316 63) scale(4.95)">
+    <path d="M22.7 19L13.6 9.9c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.5-1.3L9 6.2 6.2 9 1.7 4.5C.6 7 .9 10 3 12c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.4-.3.4-.9 0-1.3z" fill="#3B82F6" stroke="#0F2233" stroke-width="1.5" stroke-linejoin="round"/>
+  </g>
+</svg>
