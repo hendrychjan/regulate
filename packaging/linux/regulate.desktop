@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Regulate
+Comment=Position based watch regulation helper
+Exec=regulate
+Icon=regulate
+Terminal=false
+Categories=Utility;
