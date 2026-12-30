@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+repo_root=$(cd -- "$script_dir/.." && pwd)
+cd "$repo_root"
+source "$script_dir/build_common.sh"
+
+resolve_build_version
+flutter pub get
+
+if [[ -n "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
+    : "${ANDROID_KEYSTORE_PASSWORD:?ANDROID_KEYSTORE_PASSWORD is required with ANDROID_KEYSTORE_BASE64}"
+    : "${ANDROID_KEY_ALIAS:?ANDROID_KEY_ALIAS is required with ANDROID_KEYSTORE_BASE64}"
+
+    keystore_path=$(mktemp "${TMPDIR:-/tmp}/regulate-upload-key.XXXXXX")
+    trap 'rm -f "$keystore_path"' EXIT
+    printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+    chmod 600 "$keystore_path"
+    export ANDROID_KEYSTORE_PATH="$keystore_path"
+fi
+
+flutter build apk --release --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
+
+artifact_dir=build/artifacts
+mkdir -p "$artifact_dir"
+artifact_path="$artifact_dir/regulate-${BUILD_NAME}-android.apk"
+cp build/app/outputs/flutter-apk/app-release.apk "$artifact_path"
+printf 'Built %s\n' "$artifact_path"

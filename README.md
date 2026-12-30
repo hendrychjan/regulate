@@ -14,3 +14,69 @@ To run drift migration (generate database backend):
 ```
 dart run build_runner build
 ```
+
+### Android setup
+
+Install the Android SDK command-line tools and the SDK/NDK components required by Flutter, then accept the Android SDK licenses:
+
+```bash
+flutter doctor --android-licenses
+flutter doctor -v
+```
+
+Resolve any Android toolchain issues reported by `flutter doctor -v` before building. The release workflow's self-hosted `regulate-flutter` runner also needs this Android toolchain configured, with licenses accepted.
+
+For local release signing, create `android/key.properties` (this file is ignored by Git) with the following values:
+
+```properties
+storePassword=your-password
+keyPassword=your-password
+keyAlias=release
+storeFile=/absolute/path/to/keystore.jks
+```
+
+`storePassword` must be the password that opens the keystore. If the key uses the same password, `keyPassword` can be omitted; if it differs, set `keyPassword` separately. Set `keyAlias` and `storeFile` to the values above. For this checkout, the keystore path is `/home/honza/hendrychjan-xyz.jks`. Restrict access to the keystore file (for example, `chmod 600 /path/to/keystore.jks`) and keep both it and `key.properties` private and backed up; never commit them.
+
+The GitHub Actions Android release job requires repository Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEYSTORE_PASSWORD`. Set `ANDROID_KEY_ALIAS` to `release`. If the key password differs from the keystore password, also set `ANDROID_KEY_PASSWORD`; otherwise it defaults to the keystore password. Create the base64 value from your keystore with `base64 -w 0 /path/to/keystore.jks` and save it directly as the `ANDROID_KEYSTORE_BASE64` secret; base64 is encoding, not encryption.
+
+Once local signing is configured, build a release APK with:
+
+```bash
+./tool/build_android.sh
+```
+
+Release builds fail explicitly if signing credentials are missing. Debug builds do not require the release keystore.
+
+### Release builds
+
+Run the same per-platform scripts locally and in CI. Each script resolves the version from `pubspec.yaml`, fetches dependencies, builds, and writes its packaged output under `build/artifacts/`.
+
+```bash
+./tool/build_android.sh
+./tool/build_linux_appimage.sh
+./tool/build_web.sh
+```
+
+To preflight all three release builds before committing, run:
+
+```bash
+./tool/test_builds.sh
+```
+
+It runs the same per-platform scripts sequentially and stops on the first failure. The Linux build downloads AppImageKit, so it requires network access.
+
+By default, the scripts use the version and build number from `pubspec.yaml`. To test a different version locally, set both environment variables:
+
+```bash
+BUILD_NAME=0.0.1-dev.42 BUILD_NUMBER=42 ./tool/build_android.sh
+BUILD_NAME=0.0.1-dev.42 BUILD_NUMBER=42 ./tool/build_linux_appimage.sh
+BUILD_NAME=0.0.1-dev.42 BUILD_NUMBER=42 ./tool/build_web.sh
+```
+
+### Build outputs
+
+- Android APK: `build/artifacts/regulate-<version>-android.apk`
+- Linux AppImage: `build/artifacts/regulate-<version>-x86_64.AppImage`
+- Web archive: `build/artifacts/regulate-web-<version>.zip`
+
+The Linux script packages the Flutter bundle with `packaging/linux/regulate.desktop` and `linux/runner/resources/regulate.png`. The CI workflow invokes these same scripts and publishes all three outputs in a GitHub Release. Pushes to `dev` create prereleases; pushes to `main` create stable releases.

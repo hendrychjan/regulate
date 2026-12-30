@@ -1,8 +1,32 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val signingProperties = Properties()
+val signingPropertiesFile = rootProject.file("key.properties")
+if (signingPropertiesFile.exists()) {
+    signingPropertiesFile.inputStream().use(signingProperties::load)
+}
+
+fun signingValue(property: String, environmentVariable: String): String? =
+    providers.environmentVariable(environmentVariable).orNull?.takeIf { it.isNotBlank() }
+        ?: signingProperties.getProperty(property)?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile = signingValue("storeFile", "ANDROID_KEYSTORE_PATH")
+val releaseKeyAlias = signingValue("keyAlias", "ANDROID_KEY_ALIAS")
+val releaseStorePassword = signingValue("storePassword", "ANDROID_KEYSTORE_PASSWORD")
+val configuredKeyPassword = signingValue("keyPassword", "ANDROID_KEY_PASSWORD")
+val releaseKeyPassword = configuredKeyPassword ?: releaseStorePassword
+val releaseSigningConfigured = listOf(
+    releaseStoreFile,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword,
+).all { !it.isNullOrBlank() }
 
 android {
     namespace = "xyz.hendrychjan.regulate"
@@ -29,13 +53,30 @@ android {
         versionName = flutter.versionName
     }
 
-    buildTypes {
-        release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+    signingConfigs {
+        create("release") {
+            releaseStoreFile?.let { storeFile = file(it) }
+            releaseStorePassword?.let { storePassword = it }
+            releaseKeyAlias?.let { keyAlias = it }
+            releaseKeyPassword?.let { keyPassword = it }
         }
     }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
+}
+
+val releaseBuildRequested = gradle.startParameter.taskNames.any {
+    it.substringAfterLast(":") == "assembleRelease" ||
+        it.substringAfterLast(":") == "bundleRelease"
+}
+if (releaseBuildRequested && !releaseSigningConfigured) {
+    throw GradleException(
+        "Android release signing is not configured. Add android/key.properties or provide the ANDROID_KEYSTORE_* environment variables.",
+    )
 }
 
 kotlin {
