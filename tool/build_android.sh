@@ -6,6 +6,17 @@ repo_root=$(cd -- "$script_dir/.." && pwd)
 cd "$repo_root"
 source "$script_dir/build_common.sh"
 
+if [[ "${GITHUB_ACTIONS:-}" == "true" && -z "${GRADLE_USER_HOME:-}" ]]; then
+    export GRADLE_USER_HOME="$HOME/.gradle-regulate"
+fi
+GRADLE_USER_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"
+export GRADLE_USER_HOME
+if ! mkdir -p "$GRADLE_USER_HOME/wrapper/dists" || [[ ! -w "$GRADLE_USER_HOME/wrapper/dists" ]]; then
+    echo "Gradle wrapper cache is not writable: $GRADLE_USER_HOME/wrapper/dists" >&2
+    exit 1
+fi
+printf 'Using Gradle cache at %s\n' "$GRADLE_USER_HOME"
+
 resolve_build_version
 flutter pub get
 

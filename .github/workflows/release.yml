@@ -107,16 +107,18 @@ jobs:
       - name: Run tests
         run: flutter test
 
-  android:
-    name: Build Android APK
+  build-and-release:
+    name: Build and publish release
     needs: [version, validate]
     runs-on: [self-hosted, regulate-flutter]
+    permissions:
+      contents: write
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
 
-      - name: Build APK
+      - name: Build Android APK
         env:
           BUILD_NAME: ${{ needs.version.outputs.build_name }}
           BUILD_NUMBER: ${{ needs.version.outputs.build_number }}
@@ -126,85 +128,17 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./tool/build_android.sh
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-apk
-          path: build/artifacts/regulate-${{ needs.version.outputs.build_name }}-android.apk
-          if-no-files-found: error
-
-  linux:
-    name: Build Linux AppImage
-    needs: [version, validate]
-    runs-on: [self-hosted, regulate-flutter]
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v5
-
-      - name: Build AppImage
+      - name: Build Linux AppImage
         env:
           BUILD_NAME: ${{ needs.version.outputs.build_name }}
           BUILD_NUMBER: ${{ needs.version.outputs.build_number }}
         run: ./tool/build_linux_appimage.sh
-
-      - name: Upload AppImage
-        uses: actions/upload-artifact@v4
-        with:
-          name: linux-appimage
-          path: build/artifacts/regulate-${{ needs.version.outputs.build_name }}-x86_64.AppImage
-          if-no-files-found: error
-
-  web:
-    name: Build Flutter Web
-    needs: [version, validate]
-    runs-on: [self-hosted, regulate-flutter]
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v5
 
       - name: Build Web archive
         env:
           BUILD_NAME: ${{ needs.version.outputs.build_name }}
           BUILD_NUMBER: ${{ needs.version.outputs.build_number }}
         run: ./tool/build_web.sh
-
-      - name: Upload Web archive
-        uses: actions/upload-artifact@v4
-        with:
-          name: flutter-web
-          path: build/artifacts/regulate-web-${{ needs.version.outputs.build_name }}.zip
-          if-no-files-found: error
-
-  release:
-    name: Publish GitHub Release
-    needs: [version, android, linux, web]
-    runs-on: [self-hosted, regulate-flutter]
-    permissions:
-      contents: write
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v5
-
-      - name: Download Android APK
-        uses: actions/download-artifact@v4
-        with:
-          name: android-apk
-          path: release-assets
-
-      - name: Download Linux AppImage
-        uses: actions/download-artifact@v4
-        with:
-          name: linux-appimage
-          path: release-assets
-
-      - name: Download Flutter Web
-        uses: actions/download-artifact@v4
-        with:
-          name: flutter-web
-          path: release-assets
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -215,4 +149,6 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            release-assets/**/*
+            build/artifacts/regulate-${{ needs.version.outputs.build_name }}-android.apk
+            build/artifacts/regulate-${{ needs.version.outputs.build_name }}-x86_64.AppImage
+            build/artifacts/regulate-web-${{ needs.version.outputs.build_name }}.zip
