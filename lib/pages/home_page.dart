@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:regulate/components/dialog/watch_time_deviation_dialog.dart';
 import 'package:regulate/components/input/form_base.dart';
 import 'package:regulate/controllers/app_controller.dart';
 import 'package:regulate/database/app_database.dart';
@@ -67,8 +68,10 @@ class HomePage extends StatelessWidget {
             border: Border.all(color: colorScheme.outlineVariant),
           ),
           clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              children: [
               for (var index = 0; index < measurements.length; index++) ...[
                 if (index > 0) const Divider(height: 1),
                 Builder(
@@ -89,25 +92,27 @@ class HomePage extends StatelessWidget {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         final formKey = GlobalKey<FormState>();
-                        showDialog<void>(
-                          context: context,
-                          builder: (dialogContext) => OffsetRateForm(
-                            watch: measurement.watch,
-                            position: measurement.position,
-                            config: FormConfig<OffsetRate>(
-                              formKey: formKey,
-                              title: 'Finish measurement',
-                              submitText: 'Finish',
-                              viewType: FormViewType.dialog,
-                              initialValue: measurement.rate,
-                              onSubmit: (offsetRate) async {
-                                await AppController.to.offsetRateRepository
-                                    .save(offsetRate);
-                              },
-                              onDelete: (offsetRate) async {
-                                await AppController.to.offsetRateRepository
-                                    .delete(offsetRate);
-                              },
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            fullscreenDialog: true,
+                            builder: (_) => OffsetRateForm(
+                              watch: measurement.watch,
+                              position: measurement.position,
+                              config: FormConfig<OffsetRate>(
+                                formKey: formKey,
+                                title: 'Finish measurement',
+                                submitText: 'Finish',
+                                submitIcon: Icons.save,
+                                initialValue: measurement.rate,
+                                onSubmit: (offsetRate) async {
+                                  await AppController.to.offsetRateRepository
+                                      .save(offsetRate);
+                                },
+                                onDelete: (offsetRate) async {
+                                  await AppController.to.offsetRateRepository
+                                      .delete(offsetRate);
+                                },
+                              ),
                             ),
                           ),
                         );
@@ -116,7 +121,8 @@ class HomePage extends StatelessWidget {
                   },
                 ),
               ],
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -130,41 +136,52 @@ class HomePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Home'),
-        centerTitle: true,
+        centerTitle: false,
         scrolledUnderElevation: 0,
-      ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: SizedBox(
-                  height: 56,
-                  child: FloatingActionButton.extended(
-                    heroTag: 'find-overnight-position-button',
-                    onPressed: null,
-                    icon: const Icon(Icons.bedtime_outlined),
-                    label: const Text('Night position'),
-                  ),
+        actions: [
+          PopupMenuButton<void>(
+            tooltip: 'Tools',
+            icon: Icon(Icons.build_outlined, color: colorScheme.primary),
+            itemBuilder: (context) => [
+              const PopupMenuItem<void>(
+                enabled: false,
+                child: Row(
+                  children: [
+                    Icon(Icons.bedtime_outlined),
+                    SizedBox(width: 12),
+                    Flexible(child: Text('Night position')),
+                  ],
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: SizedBox(
-                  height: 56,
-                  child: FloatingActionButton.extended(
-                    heroTag: 'start-new-measurement-button',
-                    onPressed: null,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Measurement'),
+              const PopupMenuItem<void>(
+                enabled: false,
+                child: Row(
+                  children: [
+                    Icon(Icons.add),
+                    SizedBox(width: 12),
+                    Flexible(child: Text('Measurement')),
+                  ],
+                ),
+              ),
+              PopupMenuItem<void>(
+                key: const ValueKey('check-watch-time-deviation'),
+                onTap: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => WatchTimeDeviationDialog(
+                    offsetService: AppController.to.offsetService,
                   ),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.straighten),
+                    SizedBox(width: 12),
+                    Flexible(child: Text('Check watch time deviation')),
+                  ],
                 ),
               ),
             ],
           ),
-        ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),

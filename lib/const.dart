@@ -15,6 +15,9 @@ class _Defaults {
 
   // User settings
   final bool useNetworkTime = true;
+
+  // Capture precise time automatically
+  final bool capturePreciseTimeAutomatically = true;
 }
 
 class _Config {

@@ -17,10 +17,12 @@ class DeleteDialog extends StatelessWidget {
       content: Text(contentText),
       actions: [
         TextButton(
+          key: const ValueKey('delete-cancel'),
           onPressed: () => Navigator.of(context).pop(),
           child: Text("Cancel", style: TextStyle(color: Colors.grey)),
         ),
         TextButton(
+          key: const ValueKey('delete-confirm'),
           onPressed: () => Navigator.of(context).pop(true),
           child: Text("Delete", style: TextStyle(color: Colors.red)),
         ),

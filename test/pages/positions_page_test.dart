@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:regulate/controllers/app_controller.dart';
 import 'package:regulate/database/app_database.dart';
+import 'package:regulate/forms/position_form.dart';
 import 'package:regulate/pages/positions_page.dart';
 
 void main() {
@@ -17,11 +18,14 @@ void main() {
   });
 
   void expectEmptyWatchSelector(WidgetTester tester) {
-    expect(find.text('Select a watch'), findsOneWidget);
-    expect(find.text('Create a watch first'), findsOneWidget);
-    expect(find.byType(FloatingActionButton), findsNothing);
-    final label = tester.getRect(find.text('Watch'));
-    final hint = tester.getRect(find.text('Select a watch'));
+    final selector = tester.widget<DropdownButton<Watch>>(
+      find.byType(DropdownButton<Watch>),
+    );
+    expect(selector.value, isNull);
+    expect(find.byKey(const ValueKey('positions-add')), findsNothing);
+    final decorator = tester.widget<InputDecorator>(find.byType(InputDecorator));
+    final label = tester.getRect(find.text(decorator.decoration.labelText!));
+    final hint = tester.getRect(find.byWidget(selector.hint!));
     expect(label.bottom, lessThanOrEqualTo(hint.top));
     expect(tester.takeException(), isNull);
   }
@@ -47,8 +51,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Test watch'), findsOneWidget);
-    expect(find.text('No positions yet'), findsOneWidget);
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('positions-add')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<PositionForm>(find.byType(PositionForm)).watch.id, watchId);
+    Navigator.of(tester.element(find.byType(PositionForm))).pop();
+    await tester.pumpAndSettle();
 
     await tester.runAsync(
       () => controller.watchesRepository.delete(

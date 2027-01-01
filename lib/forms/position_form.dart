@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:regulate/components/input/form_base.dart';
+import 'package:regulate/components/input/spacer_form_field.dart';
 import 'package:regulate/database/app_database.dart';
 
 class PositionForm extends StatefulWidget {
@@ -57,7 +58,7 @@ class _PositionFormState extends State<PositionForm> {
             border: OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 16),
+        const SpacerFormField(),
         TextFormField(
           controller: _descriptionController,
           decoration: const InputDecoration(

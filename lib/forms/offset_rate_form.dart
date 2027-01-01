@@ -1,7 +1,11 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:regulate/components/info_card.dart';
 import 'package:regulate/components/input/date_time_form_field.dart';
 import 'package:regulate/components/input/form_base.dart';
+import 'package:regulate/components/input/segmented_select_form_field.dart';
+import 'package:regulate/components/input/spacer_form_field.dart';
+import 'package:regulate/const.dart';
 import 'package:regulate/controllers/app_controller.dart';
 import 'package:regulate/database/app_database.dart';
 
@@ -46,7 +50,8 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
   DateTime? _preciseTimeEnd;
   DateTime? _watchTimeEnd;
   bool _isTimedModeLocked = false;
-  bool _capturePreciseTimeWithWatchTime = false;
+  bool _capturePreciseTimeWithWatchTime =
+      Const.defaults.capturePreciseTimeAutomatically;
 
   @override
   void initState() {
@@ -238,20 +243,24 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
   }
 
   Widget _buildDateTimeField({
+    Key? key,
     required String label,
     required IconData icon,
     required TextEditingController controller,
     required bool isPrecise,
     required bool isStart,
     required bool enabled,
+    required bool includeDate,
     bool showCurrentTimeButton = false,
     String? Function(String?)? validator,
   }) {
     final capture = !isPrecise && _capturePreciseTimeWithWatchTime;
     return DateTimeFormField(
+      key: key,
       controller: controller,
       enabled: enabled,
       includeSeconds: true,
+      includeDate: includeDate,
       firstDate: DateTime(1900),
       onChange: (value) =>
           _setDateTime(value: value, isPrecise: isPrecise, isStart: isStart),
@@ -270,7 +279,9 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon),
-        suffixIcon: const Icon(Icons.calendar_today),
+        suffixIcon: Icon(
+          includeDate ? Icons.calendar_today : Icons.access_time,
+        ),
         border: const OutlineInputBorder(),
       ),
     );
@@ -280,6 +291,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
     return Column(
       children: [
         TextFormField(
+          key: const ValueKey('measurement-rate'),
           controller: _offsetRateController,
           keyboardType: const TextInputType.numberWithOptions(
             decimal: true,
@@ -292,7 +304,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           ),
           validator: _validateManualRate,
         ),
-        const SizedBox(height: 8),
+        const SpacerFormField(),
         _buildDateTimeField(
           label: 'Measurement date and time',
           icon: Icons.event,
@@ -300,6 +312,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           isPrecise: true,
           isStart: false,
           enabled: true,
+          includeDate: true,
           showCurrentTimeButton: true,
         ),
         FormField<bool>(
@@ -319,7 +332,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
                   ),
                 ),
         ),
-        const SizedBox(height: 8),
+        const SpacerFormField(),
         const Align(
           alignment: Alignment.centerLeft,
           child: Text('The selected date is used to order measurements.'),
@@ -336,65 +349,69 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           controlAffinity: ListTileControlAffinity.leading,
           title: const Text('Automatically capture precise time'),
           subtitle: Text(
-            'Tap a watch time when observed to capture $_preciseTimeSource.',
+            'Automatically capture precise time when an observed watch time is entered.',
           ),
           value: _capturePreciseTimeWithWatchTime,
           onChanged: (value) {
-            setState(() => _capturePreciseTimeWithWatchTime = value ?? false);
+            setState(
+              () => _capturePreciseTimeWithWatchTime =
+                  value ?? Const.defaults.capturePreciseTimeAutomatically,
+            );
           },
         ),
-        const SizedBox(height: 8),
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            'Record the precise time and the time shown on the watch. Save the '
-            'start times, then return later to enter the end times.',
-          ),
-        ),
-        const SizedBox(height: 12),
+        const SpacerFormField(),
         _buildDateTimeField(
+          key: const ValueKey('precise-start'),
           label: 'Precise start time',
           icon: Icons.schedule,
           controller: _preciseTimeStartController,
           isPrecise: true,
           isStart: true,
           enabled: true,
+          includeDate: false,
           showCurrentTimeButton: true,
           validator: _validatePreciseStart,
         ),
-        const SizedBox(height: 8),
+        const SpacerFormField(),
         _buildDateTimeField(
+          key: const ValueKey('watch-start'),
           label: 'Watch start time',
           icon: Icons.watch,
           controller: _watchTimeStartController,
           isPrecise: false,
           isStart: true,
           enabled: true,
+          includeDate: false,
           validator: _validateWatchStart,
         ),
-        const SizedBox(height: 16),
+        const SpacerFormField(),
         _buildDateTimeField(
+          key: const ValueKey('precise-end'),
           label: 'Precise end time',
           icon: Icons.schedule,
           controller: _preciseTimeEndController,
           isPrecise: true,
           isStart: false,
           enabled: true,
+          includeDate: false,
           showCurrentTimeButton: true,
           validator: _validatePreciseEnd,
         ),
-        const SizedBox(height: 8),
+        const SpacerFormField(),
         _buildDateTimeField(
+          key: const ValueKey('watch-end'),
           label: 'Watch end time',
           icon: Icons.watch,
           controller: _watchTimeEndController,
           isPrecise: false,
           isStart: false,
           enabled: true,
+          includeDate: false,
           validator: _validateWatchEnd,
         ),
-        const SizedBox(height: 16),
+        const SpacerFormField(),
         TextFormField(
+          key: const ValueKey('calculated-offset'),
           controller: _calculatedRateController,
           enabled: false,
           decoration: const InputDecoration(
@@ -411,7 +428,16 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
   Widget _buildFormFields() {
     return Column(
       children: [
+        if (_mode == _OffsetRateEntryMode.timed) ...[
+          const InfoCard(
+            message:
+                'Record the precise time and the time shown on the watch. Save the '
+                'start times, then return later to enter the end times.',
+          ),
+          const SpacerFormField(),
+        ],
         TextFormField(
+          key: const ValueKey('measurement-watch'),
           controller: _watchController,
           enabled: false,
           decoration: const InputDecoration(
@@ -420,7 +446,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
             border: OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 16),
+        const SpacerFormField(),
         TextFormField(
           controller: _positionController,
           enabled: false,
@@ -430,7 +456,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
             border: OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 20),
+        const SpacerFormField(),
         if (_isTimedModeLocked)
           Chip(
             avatar: Icon(_hasFinished ? Icons.check_circle : Icons.timelapse),
@@ -439,7 +465,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
             ),
           )
         else
-          SegmentedButton<_OffsetRateEntryMode>(
+          SegmentedSelectFormField<_OffsetRateEntryMode>(
             segments: const [
               ButtonSegment(
                 value: _OffsetRateEntryMode.manual,
@@ -448,14 +474,14 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
               ),
               ButtonSegment(
                 value: _OffsetRateEntryMode.timed,
-                label: Text('Measure over time'),
+                label: Text('Measure over time', key: ValueKey('timed-mode')),
                 icon: Icon(Icons.timer_outlined),
               ),
             ],
-            selected: {_mode},
-            onSelectionChanged: (selection) {
+            value: _mode,
+            onChanged: (mode) {
               setState(() {
-                _mode = selection.first;
+                _mode = mode;
                 if (_mode == _OffsetRateEntryMode.timed) {
                   _preciseTimeEnd = null;
                   _preciseTimeEndController.clear();
@@ -472,7 +498,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
               });
             },
           ),
-        const SizedBox(height: 16),
+        const SpacerFormField(),
         if (_mode == _OffsetRateEntryMode.manual)
           _buildManualFields()
         else
