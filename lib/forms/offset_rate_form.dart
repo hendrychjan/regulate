@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:regulate/components/info_card.dart';
 import 'package:regulate/components/input/date_time_form_field.dart';
 import 'package:regulate/components/input/form_base.dart';
+import 'package:regulate/components/input/segmented_select_form_field.dart';
 import 'package:regulate/components/input/spacer_form_field.dart';
 import 'package:regulate/const.dart';
 import 'package:regulate/controllers/app_controller.dart';
@@ -455,7 +456,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
             ),
           )
         else
-          SegmentedButton<_OffsetRateEntryMode>(
+          SegmentedSelectFormField<_OffsetRateEntryMode>(
             segments: const [
               ButtonSegment(
                 value: _OffsetRateEntryMode.manual,
@@ -468,10 +469,10 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
                 icon: Icon(Icons.timer_outlined),
               ),
             ],
-            selected: {_mode},
-            onSelectionChanged: (selection) {
+            value: _mode,
+            onChanged: (mode) {
               setState(() {
-                _mode = selection.first;
+                _mode = mode;
                 if (_mode == _OffsetRateEntryMode.timed) {
                   _preciseTimeEnd = null;
                   _preciseTimeEndController.clear();

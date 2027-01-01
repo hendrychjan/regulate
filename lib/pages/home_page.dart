@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:regulate/components/dialog/watch_time_deviation_dialog.dart';
 import 'package:regulate/components/input/form_base.dart';
 import 'package:regulate/controllers/app_controller.dart';
 import 'package:regulate/database/app_database.dart';
@@ -162,13 +163,19 @@ class HomePage extends StatelessWidget {
                   ],
                 ),
               ),
-              const PopupMenuItem<void>(
-                enabled: false,
-                child: Row(
+              PopupMenuItem<void>(
+                key: const ValueKey('check-watch-time-deviation'),
+                onTap: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => WatchTimeDeviationDialog(
+                    offsetService: AppController.to.offsetService,
+                  ),
+                ),
+                child: const Row(
                   children: [
                     Icon(Icons.straighten),
                     SizedBox(width: 12),
-                    Flexible(child: Text('Get current error')),
+                    Flexible(child: Text('Check watch time deviation')),
                   ],
                 ),
               ),

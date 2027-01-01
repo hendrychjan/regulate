@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:regulate/components/dialog/delete_dialog.dart';
+import 'package:regulate/components/dialog/watch_time_deviation_dialog.dart';
 import 'package:regulate/controllers/app_controller.dart';
 import 'package:regulate/database/app_database.dart';
 import 'package:regulate/forms/offset_rate_form.dart';
@@ -231,18 +232,19 @@ void main() {
     await disposePage(tester);
   });
 
-  testWidgets('home tools menu keeps unimplemented tools disabled', (
-    tester,
-  ) async {
+  testWidgets('home tools opens watch time deviation', (tester) async {
     await tester.pumpWidget(app(const HomePage()));
     await tester.pumpAndSettle();
+    expect(find.byType(PopupMenuButton<void>), findsOneWidget);
     await tester.tap(find.byType(PopupMenuButton<void>));
     await tester.pumpAndSettle();
-    final items = tester.widgetList<PopupMenuItem<void>>(
-      find.byType(PopupMenuItem<void>),
+    final deviationAction = find.byKey(
+      const ValueKey('check-watch-time-deviation'),
     );
-    expect(items, isNotEmpty);
-    expect(items.every((item) => !item.enabled), isTrue);
+    expect(deviationAction, findsOneWidget);
+    await tester.tap(deviationAction);
+    await tester.pumpAndSettle();
+    expect(find.byType(WatchTimeDeviationDialog), findsOneWidget);
     await disposePage(tester);
   });
 }
