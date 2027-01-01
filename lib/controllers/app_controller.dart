@@ -18,7 +18,7 @@ class AppController {
   }
 
   /// Drift database service
-  AppDatabase db = AppDatabase();
+  AppDatabase db;
 
   // Repositories
   late final OffsetRateRepository offsetRateRepository;
@@ -30,7 +30,7 @@ class AppController {
   late final OffsetService offsetService;
   SettingsService settingsService = SettingsService();
 
-  AppController() {
+  AppController({AppDatabase? database}) : db = database ?? AppDatabase() {
     offsetService = OffsetService(
       () => settingsService.appSetting.useNetworkTime,
     );
