@@ -145,7 +145,7 @@ class _PositionsPageState extends State<PositionsPage> {
       builder: (context, watchSnapshot) {
         if (watchSnapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Positions'), centerTitle: true),
+            appBar: AppBar(title: const Text('Positions'), centerTitle: false),
             body: const Center(child: CircularProgressIndicator()),
           );
         } else if (watchSnapshot.hasError) {
@@ -161,19 +161,21 @@ class _PositionsPageState extends State<PositionsPage> {
         return Scaffold(
           appBar: AppBar(
             title: const Text('Positions'),
-            centerTitle: true,
+            centerTitle: false,
+            actions: [
+              if (selectedWatch != null)
+                IconButton(
+                  tooltip: 'Add',
+                  onPressed: () => _openCreateDialog(context, selectedWatch),
+                  color: Theme.of(context).colorScheme.primary,
+                  icon: const Icon(Icons.add),
+                ),
+            ],
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(80),
               child: _buildWatchFilter(watches),
             ),
           ),
-          floatingActionButton: selectedWatch == null
-              ? null
-              : FloatingActionButton(
-                  heroTag: 'positions-add-fab',
-                  onPressed: () => _openCreateDialog(context, selectedWatch),
-                  child: const Icon(Icons.add),
-                ),
           body: selectedWatch == null
               ? const Center(child: Text('Create a watch first'))
               : _buildPositionsBody(selectedWatch),

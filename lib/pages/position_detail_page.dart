@@ -26,7 +26,6 @@ class _PositionDetailPageState extends State<PositionDetailPage>
   final GlobalKey<FormState> _positionFormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> _createOffsetRateFormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> _updateOffsetRateFormKey = GlobalKey<FormState>();
-  final Object _offsetRateFabHeroTag = Object();
 
   late final TabController _tabController;
   late Position _position;
@@ -113,6 +112,7 @@ class _PositionDetailPageState extends State<PositionDetailPage>
                 : _createOffsetRateFormKey,
             title: isEditing ? 'Update measurement' : 'Add measurement',
             submitText: isEditing ? 'Update' : 'Create',
+            submitIcon: isEditing ? Icons.save : null,
             initialValue: offsetRate,
             onSubmit: _saveOffsetRate,
             onDelete: isEditing ? _deleteOffsetRate : null,
@@ -209,7 +209,6 @@ class _PositionDetailPageState extends State<PositionDetailPage>
         }
 
         return ListView.separated(
-          padding: const EdgeInsets.only(bottom: 88),
           itemCount: rates.length,
           separatorBuilder: (context, index) => const Divider(height: 1),
           itemBuilder: (context, index) {
@@ -278,21 +277,30 @@ class _PositionDetailPageState extends State<PositionDetailPage>
     return Scaffold(
       appBar: AppBar(
         title: Text(_position.description),
-        actions: _tabController.index == 0 && !_positionDeleted
-            ? [
-                TextButton(
-                  onPressed: _submitPosition,
-                  child: const Text('Save'),
-                ),
-                TextButton(
-                  onPressed: _confirmDeletePosition,
-                  child: const Text(
-                    'Delete',
-                    style: TextStyle(color: Colors.red),
-                  ),
-                ),
-              ]
-            : null,
+        centerTitle: false,
+        actions: [
+          if (_tabController.index == 0 && !_positionDeleted) ...[
+            IconButton(
+              tooltip: 'Save',
+              onPressed: _submitPosition,
+              color: Theme.of(context).colorScheme.primary,
+              icon: const Icon(Icons.save),
+            ),
+            IconButton(
+              tooltip: 'Delete',
+              onPressed: _confirmDeletePosition,
+              color: Colors.red,
+              icon: const Icon(Icons.delete),
+            ),
+          ],
+          if (_tabController.index == 1)
+            IconButton(
+              tooltip: 'Add',
+              onPressed: () => _openOffsetRateForm(),
+              color: Theme.of(context).colorScheme.primary,
+              icon: const Icon(Icons.add),
+            ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
@@ -301,13 +309,6 @@ class _PositionDetailPageState extends State<PositionDetailPage>
           ],
         ),
       ),
-      floatingActionButton: _tabController.index == 1
-          ? FloatingActionButton(
-              heroTag: _offsetRateFabHeroTag,
-              onPressed: () => _openOffsetRateForm(),
-              child: const Icon(Icons.add),
-            )
-          : null,
       body: TabBarView(
         controller: _tabController,
         children: [_buildPositionEditor(), _buildOffsetRates()],

@@ -10,8 +10,11 @@ class FormConfig<T> {
   /// Title for the form (usually something like "Create a tag")
   final String title;
 
-  /// Text to display on the submit button (usually "create" or "save")
+  /// Text for the submit button or its tooltip when an icon is provided.
   final String submitText;
+
+  /// Optional icon for the fullscreen submit action.
+  final IconData? submitIcon;
 
   /// A flag whether the form is fullscreen (wrapped in scaffold) or in a dialog
   final FormViewType viewType;
@@ -32,6 +35,7 @@ class FormConfig<T> {
     required this.formKey,
     required this.title,
     required this.submitText,
+    this.submitIcon,
     this.viewType = FormViewType.fullscreen,
     this.initialValue,
     required this.onSubmit,
@@ -165,16 +169,27 @@ class _FormBaseState<T> extends State<FormBase<T>> {
       return Scaffold(
         appBar: AppBar(
           title: Text(widget.config.title),
+          centerTitle: false,
           actions: [
-            TextButton(
-              onPressed: _handleSubmit,
-              child: Text(widget.config.submitText),
-            ),
+            if (widget.config.submitIcon case final icon?)
+              IconButton(
+                tooltip: widget.config.submitText,
+                onPressed: _handleSubmit,
+                color: Theme.of(context).colorScheme.primary,
+                icon: Icon(icon),
+              )
+            else
+              TextButton(
+                onPressed: _handleSubmit,
+                child: Text(widget.config.submitText),
+              ),
             if (widget.config.initialValue != null &&
                 widget.config.onDelete != null)
-              TextButton(
+              IconButton(
+                tooltip: 'Delete',
                 onPressed: _handleDelete,
-                child: Text("Delete", style: TextStyle(color: Colors.red)),
+                color: Colors.red,
+                icon: const Icon(Icons.delete),
               ),
           ],
         ),

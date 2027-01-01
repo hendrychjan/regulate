@@ -20,6 +20,8 @@ void main() {
     expect(find.text('Select a watch'), findsOneWidget);
     expect(find.text('Create a watch first'), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.byTooltip('Add'), findsNothing);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).centerTitle, isFalse);
     final label = tester.getRect(find.text('Watch'));
     final hint = tester.getRect(find.text('Select a watch'));
     expect(label.bottom, lessThanOrEqualTo(hint.top));
@@ -48,7 +50,22 @@ void main() {
 
     expect(find.text('Test watch'), findsOneWidget);
     expect(find.text('No positions yet'), findsOneWidget);
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: find.byTooltip('Add')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byTooltip('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create a position'), findsOneWidget);
+    expect(find.text('Test watch'), findsOneWidget);
+    expect(
+      tester.widget<AppBar>(find.byType(AppBar).last).centerTitle,
+      isFalse,
+    );
+    Navigator.of(tester.element(find.text('Create a position'))).pop();
+    await tester.pumpAndSettle();
 
     await tester.runAsync(
       () => controller.watchesRepository.delete(

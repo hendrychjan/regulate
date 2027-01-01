@@ -130,41 +130,46 @@ class HomePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Home'),
-        centerTitle: true,
+        centerTitle: false,
         scrolledUnderElevation: 0,
-      ),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: SizedBox(
-                  height: 56,
-                  child: FloatingActionButton.extended(
-                    heroTag: 'find-overnight-position-button',
-                    onPressed: null,
-                    icon: const Icon(Icons.bedtime_outlined),
-                    label: const Text('Night position'),
-                  ),
+        actions: [
+          PopupMenuButton<void>(
+            tooltip: 'Tools',
+            icon: Icon(Icons.build_outlined, color: colorScheme.primary),
+            itemBuilder: (context) => [
+              const PopupMenuItem<void>(
+                enabled: false,
+                child: Row(
+                  children: [
+                    Icon(Icons.bedtime_outlined),
+                    SizedBox(width: 12),
+                    Flexible(child: Text('Night position')),
+                  ],
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: SizedBox(
-                  height: 56,
-                  child: FloatingActionButton.extended(
-                    heroTag: 'start-new-measurement-button',
-                    onPressed: null,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Measurement'),
-                  ),
+              const PopupMenuItem<void>(
+                enabled: false,
+                child: Row(
+                  children: [
+                    Icon(Icons.add),
+                    SizedBox(width: 12),
+                    Flexible(child: Text('Measurement')),
+                  ],
+                ),
+              ),
+              const PopupMenuItem<void>(
+                enabled: false,
+                child: Row(
+                  children: [
+                    Icon(Icons.straighten),
+                    SizedBox(width: 12),
+                    Flexible(child: Text('Get current error')),
+                  ],
                 ),
               ),
             ],
           ),
-        ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),

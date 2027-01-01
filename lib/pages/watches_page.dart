@@ -50,6 +50,7 @@ class WatchesPage extends StatelessWidget {
           config: FormConfig(
             formKey: updateWatchFormKey,
             submitText: "Update",
+            submitIcon: Icons.save,
             title: "Update a watch",
             initialValue: watch,
             onSubmit: _handleSaveWatch,
@@ -80,11 +81,17 @@ class WatchesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Watches"), centerTitle: true),
-      floatingActionButton: FloatingActionButton(
-        heroTag: 'watches-add-fab',
-        onPressed: () => _openCreateDialog(context),
-        child: Icon(Icons.add),
+      appBar: AppBar(
+        title: const Text('Watches'),
+        centerTitle: false,
+        actions: [
+          IconButton(
+            tooltip: 'Add',
+            onPressed: () => _openCreateDialog(context),
+            color: Theme.of(context).colorScheme.primary,
+            icon: const Icon(Icons.add),
+          ),
+        ],
       ),
       body: StreamBuilder<List<Watch>>(
         stream: _watchesRepository.getAllStream(),

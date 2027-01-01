@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:regulate/components/input/date_time_form_field.dart';
 import 'package:regulate/components/input/form_base.dart';
+import 'package:regulate/const.dart';
 import 'package:regulate/controllers/app_controller.dart';
 import 'package:regulate/database/app_database.dart';
 
@@ -336,11 +337,14 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           controlAffinity: ListTileControlAffinity.leading,
           title: const Text('Automatically capture precise time'),
           subtitle: Text(
-            'Tap a watch time when observed to capture $_preciseTimeSource.',
+            'Automatically capture precise time when an observed watch time is entered.',
           ),
           value: _capturePreciseTimeWithWatchTime,
           onChanged: (value) {
-            setState(() => _capturePreciseTimeWithWatchTime = value ?? false);
+            setState(
+              () => _capturePreciseTimeWithWatchTime =
+                  value ?? Const.defaults.capturePreciseTimeAutomatically,
+            );
           },
         ),
         const SizedBox(height: 8),
