@@ -18,7 +18,9 @@ fi
 printf 'Using Gradle cache at %s\n' "$GRADLE_USER_HOME"
 
 resolve_build_version
-flutter pub get
+if [[ "${SKIP_PUB_GET:-false}" != "true" ]]; then
+    flutter pub get
+fi
 
 if [[ -n "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
     : "${ANDROID_KEYSTORE_PASSWORD:?ANDROID_KEYSTORE_PASSWORD is required with ANDROID_KEYSTORE_BASE64}"
@@ -31,7 +33,7 @@ if [[ -n "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
     export ANDROID_KEYSTORE_PATH="$keystore_path"
 fi
 
-flutter build apk --release --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
+flutter build apk --no-pub --release --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
 
 artifact_dir=build/artifacts
 mkdir -p "$artifact_dir"

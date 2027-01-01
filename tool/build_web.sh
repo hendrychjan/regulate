@@ -7,8 +7,10 @@ cd "$repo_root"
 source "$script_dir/build_common.sh"
 
 resolve_build_version
-flutter pub get
-flutter build web --release --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
+if [[ "${SKIP_PUB_GET:-false}" != "true" ]]; then
+    flutter pub get
+fi
+flutter build web --no-pub --release --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
 
 artifact_dir=build/artifacts
 mkdir -p "$artifact_dir"
