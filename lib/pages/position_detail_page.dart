@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:regulate/components/input/form_base.dart';
+import 'package:regulate/components/input/spacer_form_field.dart';
 import 'package:regulate/controllers/app_controller.dart';
 import 'package:regulate/database/app_database.dart';
 import 'package:regulate/forms/offset_rate_form.dart';
@@ -165,7 +166,7 @@ class _PositionDetailPageState extends State<PositionDetailPage>
               border: OutlineInputBorder(),
             ),
           ),
-          const SizedBox(height: 16),
+          const SpacerFormField(),
           TextFormField(
             key: ValueKey(_position.id),
             initialValue: _position.description,

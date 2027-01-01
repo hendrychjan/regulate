@@ -155,11 +155,14 @@ class _FormBaseState<T> extends State<FormBase<T>> {
         return const Center(child: CircularProgressIndicator());
       }
 
-      return SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: widget.config.formKey,
-          child: widget.formFieldsBuilder(),
+      return SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Form(
+            key: widget.config.formKey,
+            child: widget.formFieldsBuilder(),
+          ),
         ),
       );
     }
@@ -194,9 +197,10 @@ class _FormBaseState<T> extends State<FormBase<T>> {
           ],
         ),
         body: (!loading)
-            ? Padding(
-                padding: const EdgeInsets.all(16),
+            ? SafeArea(
+                top: false,
                 child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
                   child: Form(
                     key: widget.config.formKey,
                     child: widget.formFieldsBuilder(),

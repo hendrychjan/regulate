@@ -1,7 +1,9 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:regulate/components/info_card.dart';
 import 'package:regulate/components/input/date_time_form_field.dart';
 import 'package:regulate/components/input/form_base.dart';
+import 'package:regulate/components/input/spacer_form_field.dart';
 import 'package:regulate/const.dart';
 import 'package:regulate/controllers/app_controller.dart';
 import 'package:regulate/database/app_database.dart';
@@ -47,7 +49,8 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
   DateTime? _preciseTimeEnd;
   DateTime? _watchTimeEnd;
   bool _isTimedModeLocked = false;
-  bool _capturePreciseTimeWithWatchTime = false;
+  bool _capturePreciseTimeWithWatchTime =
+      Const.defaults.capturePreciseTimeAutomatically;
 
   @override
   void initState() {
@@ -293,7 +296,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           ),
           validator: _validateManualRate,
         ),
-        const SizedBox(height: 8),
+        const SpacerFormField(),
         _buildDateTimeField(
           label: 'Measurement date and time',
           icon: Icons.event,
@@ -320,7 +323,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
                   ),
                 ),
         ),
-        const SizedBox(height: 8),
+        const SpacerFormField(),
         const Align(
           alignment: Alignment.centerLeft,
           child: Text('The selected date is used to order measurements.'),
@@ -347,15 +350,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
             );
           },
         ),
-        const SizedBox(height: 8),
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            'Record the precise time and the time shown on the watch. Save the '
-            'start times, then return later to enter the end times.',
-          ),
-        ),
-        const SizedBox(height: 12),
+        const SpacerFormField(),
         _buildDateTimeField(
           label: 'Precise start time',
           icon: Icons.schedule,
@@ -366,7 +361,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           showCurrentTimeButton: true,
           validator: _validatePreciseStart,
         ),
-        const SizedBox(height: 8),
+        const SpacerFormField(),
         _buildDateTimeField(
           label: 'Watch start time',
           icon: Icons.watch,
@@ -376,7 +371,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           enabled: true,
           validator: _validateWatchStart,
         ),
-        const SizedBox(height: 16),
+        const SpacerFormField(),
         _buildDateTimeField(
           label: 'Precise end time',
           icon: Icons.schedule,
@@ -387,7 +382,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           showCurrentTimeButton: true,
           validator: _validatePreciseEnd,
         ),
-        const SizedBox(height: 8),
+        const SpacerFormField(),
         _buildDateTimeField(
           label: 'Watch end time',
           icon: Icons.watch,
@@ -397,7 +392,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           enabled: true,
           validator: _validateWatchEnd,
         ),
-        const SizedBox(height: 16),
+        const SpacerFormField(),
         TextFormField(
           controller: _calculatedRateController,
           enabled: false,
@@ -415,6 +410,14 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
   Widget _buildFormFields() {
     return Column(
       children: [
+        if (_mode == _OffsetRateEntryMode.timed) ...[
+          const InfoCard(
+            message:
+                'Record the precise time and the time shown on the watch. Save the '
+                'start times, then return later to enter the end times.',
+          ),
+          const SpacerFormField(),
+        ],
         TextFormField(
           controller: _watchController,
           enabled: false,
@@ -424,7 +427,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
             border: OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 16),
+        const SpacerFormField(),
         TextFormField(
           controller: _positionController,
           enabled: false,
@@ -434,7 +437,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
             border: OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 20),
+        const SpacerFormField(),
         if (_isTimedModeLocked)
           Chip(
             avatar: Icon(_hasFinished ? Icons.check_circle : Icons.timelapse),
@@ -476,7 +479,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
               });
             },
           ),
-        const SizedBox(height: 16),
+        const SpacerFormField(),
         if (_mode == _OffsetRateEntryMode.manual)
           _buildManualFields()
         else

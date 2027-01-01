@@ -27,9 +27,23 @@ void main() {
     WidgetTester tester,
     OffsetRate initial, {
     Future<void> Function(OffsetRate)? onSubmit,
+    Brightness brightness = Brightness.light,
+    double systemBottom = 0,
+    double keyboardBottom = 0,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(brightness: brightness),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            padding: EdgeInsets.only(
+              bottom: keyboardBottom > 0 ? 0 : systemBottom,
+            ),
+            viewPadding: EdgeInsets.only(bottom: systemBottom),
+            viewInsets: EdgeInsets.only(bottom: keyboardBottom),
+          ),
+          child: child!,
+        ),
         home: OffsetRateForm(
           watch: const Watch(id: 1, name: 'Test watch'),
           position: const Position(id: 1, description: 'Dial up', watch: 1),
@@ -65,6 +79,118 @@ void main() {
     await tester.tap(find.text('OK').last);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('timed measurement fields use standard spacing', (tester) async {
+    await openForm(
+      tester,
+      OffsetRate(
+        id: 1,
+        measuredPosition: 1,
+        watch: 1,
+        preciseTimeStart: DateTime(2020),
+      ),
+    );
+
+    final preciseStart = tester.getRect(field('Precise start time'));
+    final watchStart = tester.getRect(field('Watch start time'));
+    expect(watchStart.top - preciseStart.bottom, 16);
+  });
+
+  testWidgets('timed guidance is shown in a themed information box', (
+    tester,
+  ) async {
+    for (final brightness in Brightness.values) {
+      await openForm(
+        tester,
+        OffsetRate(
+          id: 1,
+          measuredPosition: 1,
+          watch: 1,
+          preciseTimeStart: DateTime(2020),
+        ),
+        brightness: brightness,
+      );
+
+      final guidance = find.text(
+        'Record the precise time and the time shown on the watch. Save the '
+        'start times, then return later to enter the end times.',
+      );
+      final scheme = Theme.of(tester.element(guidance)).colorScheme;
+      final callout = find.ancestor(
+        of: guidance,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Container &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration! as BoxDecoration).color ==
+                  scheme.surfaceContainerHighest,
+        ),
+      );
+      expect(callout, findsOneWidget);
+      expect(
+        find.descendant(of: callout, matching: find.byIcon(Icons.info_outline)),
+        findsOneWidget,
+      );
+      expect(
+        tester.getRect(callout).bottom,
+        lessThan(tester.getRect(field('Watch')).top),
+      );
+    }
+  });
+
+  testWidgets('guidance appears above fields only in timed mode', (
+    tester,
+  ) async {
+    await openForm(
+      tester,
+      OffsetRate(
+        id: 1,
+        measuredPosition: 1,
+        watch: 1,
+        offsetRate: 1,
+        preciseTimeEnd: DateTime(2020),
+      ),
+    );
+    expect(find.byIcon(Icons.info_outline), findsNothing);
+    await tester.tap(find.text('Measure over time'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.info_outline), findsOneWidget);
+    expect(
+      tester.getRect(find.byIcon(Icons.info_outline)).bottom,
+      lessThan(tester.getRect(field('Watch')).top),
+    );
+  });
+
+  testWidgets('last field scrolls above system and keyboard insets', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    for (final keyboardBottom in [0.0, 300.0]) {
+      await openForm(
+        tester,
+        OffsetRate(
+          id: 1,
+          measuredPosition: 1,
+          watch: 1,
+          preciseTimeStart: DateTime(2020),
+        ),
+        systemBottom: 36,
+        keyboardBottom: keyboardBottom,
+      );
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -2000),
+      );
+      await tester.pumpAndSettle();
+      final lastField = tester.getRect(field('Calculated offset (±HH:MM:SS)'));
+      final obstructedBottom = keyboardBottom > 0 ? keyboardBottom : 36;
+      expect(lastField.bottom, lessThanOrEqualTo(700 - obstructedBottom - 16));
+    }
+  });
 
   testWidgets('capture is optional and canceling leaves precise time intact', (
     tester,

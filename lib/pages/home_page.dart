@@ -67,8 +67,10 @@ class HomePage extends StatelessWidget {
             border: Border.all(color: colorScheme.outlineVariant),
           ),
           clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              children: [
               for (var index = 0; index < measurements.length; index++) ...[
                 if (index > 0) const Divider(height: 1),
                 Builder(
@@ -89,25 +91,27 @@ class HomePage extends StatelessWidget {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () {
                         final formKey = GlobalKey<FormState>();
-                        showDialog<void>(
-                          context: context,
-                          builder: (dialogContext) => OffsetRateForm(
-                            watch: measurement.watch,
-                            position: measurement.position,
-                            config: FormConfig<OffsetRate>(
-                              formKey: formKey,
-                              title: 'Finish measurement',
-                              submitText: 'Finish',
-                              viewType: FormViewType.dialog,
-                              initialValue: measurement.rate,
-                              onSubmit: (offsetRate) async {
-                                await AppController.to.offsetRateRepository
-                                    .save(offsetRate);
-                              },
-                              onDelete: (offsetRate) async {
-                                await AppController.to.offsetRateRepository
-                                    .delete(offsetRate);
-                              },
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            fullscreenDialog: true,
+                            builder: (_) => OffsetRateForm(
+                              watch: measurement.watch,
+                              position: measurement.position,
+                              config: FormConfig<OffsetRate>(
+                                formKey: formKey,
+                                title: 'Finish measurement',
+                                submitText: 'Finish',
+                                submitIcon: Icons.save,
+                                initialValue: measurement.rate,
+                                onSubmit: (offsetRate) async {
+                                  await AppController.to.offsetRateRepository
+                                      .save(offsetRate);
+                                },
+                                onDelete: (offsetRate) async {
+                                  await AppController.to.offsetRateRepository
+                                      .delete(offsetRate);
+                                },
+                              ),
                             ),
                           ),
                         );
@@ -116,7 +120,8 @@ class HomePage extends StatelessWidget {
                   },
                 ),
               ],
-            ],
+              ],
+            ),
           ),
         );
       },

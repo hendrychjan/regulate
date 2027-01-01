@@ -165,6 +165,67 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('home running measurement opens a fullscreen editable form', (
+    tester,
+  ) async {
+    late Position position;
+    await tester.runAsync(() async {
+      final watchId = await controller.watchesRepository.save(
+        const Watch(id: 0, name: 'Test watch'),
+      );
+      final positionId = await controller.positionsRepository.save(
+        Position(id: 0, description: 'Dial up', watch: watchId),
+      );
+      position = Position(
+        id: positionId,
+        description: 'Dial up',
+        watch: watchId,
+      );
+      await controller.offsetRateRepository.save(
+        OffsetRate(
+          id: 0,
+          measuredPosition: positionId,
+          watch: watchId,
+          preciseTimeStart: DateTime(2020),
+          watchTimeStart: DateTime(2020),
+        ),
+      );
+    });
+    await tester.pumpWidget(app(const HomePage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Test watch'));
+    await tester.pumpAndSettle();
+
+    final title = find.text('Finish measurement');
+    expect(title, findsOneWidget);
+    expect(ModalRoute.of(tester.element(title))!.fullscreenDialog, isTrue);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byTooltip('Finish'), findsOneWidget);
+    expect(find.byTooltip('Delete'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextFormField>(find.widgetWithText(TextFormField, 'Watch'))
+          .controller!
+          .text,
+      'Test watch',
+    );
+    await tester.tap(find.byTooltip('Finish'));
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
+    expect(await tester.runAsync(() => controller.offsetRateRepository.getAll(position)), hasLength(1));
+
+    await tester.tap(find.text('Test watch'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('No measurements running'), findsOneWidget);
+    expect(await tester.runAsync(() => controller.offsetRateRepository.getAll(position)), isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('measurement Add appears only on its tab and opens the form', (
     tester,
   ) async {
