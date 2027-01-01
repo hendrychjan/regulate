@@ -8,11 +8,53 @@ void main() {
   Future<void> openPicker(WidgetTester tester) async {
     await tester.tap(find.byType(TextFormField));
     await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
     await tester.tap(find.byType(TextButton).last);
     await tester.pumpAndSettle();
     await tester.tap(find.byType(TextButton).last);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('time-only selection uses today even with an older value', (
+    tester,
+  ) async {
+    final controller = TextEditingController(text: '2020-01-02T03:04:05');
+    addTearDown(controller.dispose);
+    DateTime? changed;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DateTimeFormField(
+            controller: controller,
+            includeDate: false,
+            onChange: (value) => changed = value,
+          ),
+        ),
+      ),
+    );
+
+    final before = DateTime.now();
+    await tester.tap(find.byType(TextFormField));
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsNothing);
+    final picker = tester.widget<TimePickerDialog>(
+      find.byType(TimePickerDialog),
+    );
+    expect(picker.initialTime, const TimeOfDay(hour: 3, minute: 4));
+    await tester.tap(find.byType(TextButton).last);
+    await tester.pumpAndSettle();
+    final after = DateTime.now();
+
+    final selected = DateTime.parse(controller.text);
+    expect(
+      DateUtils.isSameDay(selected, before) ||
+          DateUtils.isSameDay(selected, after),
+      isTrue,
+    );
+    expect(selected.hour, 3);
+    expect(selected.minute, 4);
+    expect(changed, selected);
+  });
 
   testWidgets(
     'defaults to minute precision and supports a current-time button',
@@ -98,12 +140,21 @@ void main() {
     await tester.enterText(find.byType(TextField).last, '60');
     await tester.tap(find.byType(TextButton).last);
     await tester.pumpAndSettle();
-    expect(tester.widget<TextField>(find.byType(TextField).last).decoration!.errorText, isNotNull);
+    expect(
+      tester
+          .widget<TextField>(find.byType(TextField).last)
+          .decoration!
+          .errorText,
+      isNotNull,
+    );
 
     await tester.enterText(find.byType(TextField).last, '17');
     await tester.tap(find.byType(TextButton).last);
     await tester.pump();
-    expect(tester.widget<TextButton>(find.byType(TextButton).last).onPressed, isNull);
+    expect(
+      tester.widget<TextButton>(find.byType(TextButton).last).onPressed,
+      isNull,
+    );
     expect(DateTime.parse(controller.text).second, 5);
     final capturedTime = DateTime(2024, 1, 2, 3, 4, 20);
     capture.complete(capturedTime);

@@ -104,11 +104,11 @@ class _WatchTimeDeviationDialogState extends State<WatchTimeDeviationDialog> {
             key: const ValueKey('watch-time-deviation-watch-time'),
             controller: _watchTimeController,
             includeSeconds: true,
-            firstDate: DateTime(1900),
+            includeDate: false,
             decoration: const InputDecoration(
               labelText: 'Watch time',
               prefixIcon: Icon(Icons.watch),
-              suffixIcon: Icon(Icons.calendar_today),
+              suffixIcon: Icon(Icons.access_time),
               border: OutlineInputBorder(),
             ),
             captureOnOpen: widget.offsetService.getCurrentPreciseTime,
@@ -141,6 +141,8 @@ class _WatchTimeDeviationDialogState extends State<WatchTimeDeviationDialog> {
               liveRegion: true,
               child: InfoCard(
                 key: const ValueKey('watch-time-deviation-result'),
+                type: InfoCardType.message,
+                icon: Icons.straighten,
                 message: result,
               ),
             ),

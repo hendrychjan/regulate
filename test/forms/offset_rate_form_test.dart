@@ -69,6 +69,8 @@ void main() {
     await tester.ensureVisible(field(id));
     await tester.tap(field(id));
     await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsNothing);
+    expect(find.byType(TimePickerDialog), findsOneWidget);
   }
 
   Future<void> setCapture(WidgetTester tester, bool enabled) async {
@@ -81,8 +83,6 @@ void main() {
   }
 
   Future<void> finishPicker(WidgetTester tester) async {
-    await tester.tap(find.byType(TextButton).last);
-    await tester.pumpAndSettle();
     await tester.tap(find.byType(TextButton).last);
     await tester.pumpAndSettle();
     await tester.tap(find.byType(TextButton).last);
@@ -206,10 +206,68 @@ void main() {
     await setCapture(tester, true);
     final watchBeforeCancel = fieldValue(tester, 'watch-start');
     await tapField(tester, 'watch-start');
-    Navigator.of(tester.element(find.byType(DatePickerDialog))).pop();
+    Navigator.of(tester.element(find.byType(TimePickerDialog))).pop();
     await tester.pumpAndSettle();
     expect(fieldValue(tester, 'watch-start'), watchBeforeCancel);
     expect(DateTime.parse(fieldValue(tester, 'precise-start')), oldTime);
+  });
+
+  testWidgets('precise start and end select time using today', (tester) async {
+    final oldTime = DateTime(2020, 1, 2, 3, 4, 5);
+    await openForm(
+      tester,
+      OffsetRate(
+        id: 1,
+        measuredPosition: 1,
+        watch: 1,
+        preciseTimeStart: oldTime,
+        preciseTimeEnd: oldTime,
+      ),
+    );
+
+    for (final id in ['precise-start', 'precise-end']) {
+      final before = DateTime.now();
+      final input = find.descendant(
+        of: field(id),
+        matching: find.byType(TextFormField),
+      );
+      await tester.ensureVisible(input);
+      await tester.tap(input);
+      await tester.pumpAndSettle();
+      expect(find.byType(DatePickerDialog), findsNothing);
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+      await finishPicker(tester);
+      final after = DateTime.now();
+      final selected = DateTime.parse(fieldValue(tester, id));
+      expect(
+        DateUtils.isSameDay(selected, before) ||
+            DateUtils.isSameDay(selected, after),
+        isTrue,
+      );
+    }
+  });
+
+  testWidgets('manual measurement date still allows date selection', (
+    tester,
+  ) async {
+    await openForm(
+      tester,
+      OffsetRate(
+        id: 1,
+        measuredPosition: 1,
+        watch: 1,
+        offsetRate: 1,
+        preciseTimeEnd: DateTime(2020),
+      ),
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DateTimeFormField),
+        matching: find.byType(TextFormField),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
   });
 
   testWidgets(

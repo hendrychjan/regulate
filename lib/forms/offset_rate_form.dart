@@ -250,6 +250,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
     required bool isPrecise,
     required bool isStart,
     required bool enabled,
+    required bool includeDate,
     bool showCurrentTimeButton = false,
     String? Function(String?)? validator,
   }) {
@@ -259,6 +260,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
       controller: controller,
       enabled: enabled,
       includeSeconds: true,
+      includeDate: includeDate,
       firstDate: DateTime(1900),
       onChange: (value) =>
           _setDateTime(value: value, isPrecise: isPrecise, isStart: isStart),
@@ -277,7 +279,9 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon),
-        suffixIcon: const Icon(Icons.calendar_today),
+        suffixIcon: Icon(
+          includeDate ? Icons.calendar_today : Icons.access_time,
+        ),
         border: const OutlineInputBorder(),
       ),
     );
@@ -308,6 +312,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           isPrecise: true,
           isStart: false,
           enabled: true,
+          includeDate: true,
           showCurrentTimeButton: true,
         ),
         FormField<bool>(
@@ -363,6 +368,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           isPrecise: true,
           isStart: true,
           enabled: true,
+          includeDate: false,
           showCurrentTimeButton: true,
           validator: _validatePreciseStart,
         ),
@@ -375,6 +381,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           isPrecise: false,
           isStart: true,
           enabled: true,
+          includeDate: false,
           validator: _validateWatchStart,
         ),
         const SpacerFormField(),
@@ -386,6 +393,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           isPrecise: true,
           isStart: false,
           enabled: true,
+          includeDate: false,
           showCurrentTimeButton: true,
           validator: _validatePreciseEnd,
         ),
@@ -398,6 +406,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           isPrecise: false,
           isStart: false,
           enabled: true,
+          includeDate: false,
           validator: _validateWatchEnd,
         ),
         const SpacerFormField(),

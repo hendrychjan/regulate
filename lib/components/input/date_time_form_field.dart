@@ -9,6 +9,9 @@ class DateTimeFormField extends StatefulWidget {
 
   /// Whether to ask for seconds after selecting the date and time.
   final bool includeSeconds;
+
+  /// Whether to select a date; otherwise use the date when the picker opens.
+  final bool includeDate;
   final bool enabled;
   final DateTime? firstDate;
 
@@ -30,6 +33,7 @@ class DateTimeFormField extends StatefulWidget {
     this.validator,
     this.onChange,
     this.includeSeconds = false,
+    this.includeDate = true,
     this.enabled = true,
     this.firstDate,
     this.currentTimeProvider,
@@ -106,19 +110,22 @@ class _DateTimeFormFieldState extends State<DateTimeFormField> {
   Future<void> _pickDateTime() async {
     final field = widget;
     final current = DateTime.tryParse(field.controller.text);
-    final initial = current ?? DateTime.now();
+    final now = DateTime.now();
+    final initial = current ?? now;
     var capturePending = field.captureOnOpen != null;
     final capture = field.captureOnOpen == null
         ? null
         : _capture(field.captureOnOpen!)
               .whenComplete(() => capturePending = false);
 
-    final date = await showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: field.firstDate ?? DateTime(2000),
-      lastDate: DateTime(2100),
-    );
+    final date = field.includeDate
+        ? await showDatePicker(
+            context: context,
+            initialDate: initial,
+            firstDate: field.firstDate ?? DateTime(2000),
+            lastDate: DateTime(2100),
+          )
+        : now;
     if (date == null || !mounted) return;
 
     final time = await showTimePicker(

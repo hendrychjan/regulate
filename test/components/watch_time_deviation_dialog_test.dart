@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:regulate/components/dialog/watch_time_deviation_dialog.dart';
+import 'package:regulate/components/info_card.dart';
 import 'package:regulate/components/input/date_time_form_field.dart';
 import 'package:regulate/services/offset_service.dart';
 
@@ -56,14 +57,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(watchKey));
     await tester.pumpAndSettle();
-    expect(find.byType(DatePickerDialog), findsOneWidget);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(DatePickerDialog),
-        matching: find.text('OK'),
-      ),
-    );
-    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsNothing);
     return tester
         .widget<TimePickerDialog>(find.byType(TimePickerDialog))
         .initialTime;
@@ -108,6 +102,7 @@ void main() {
 
     expect(precise.controller.text, isNotEmpty);
     expect(find.byKey(resultKey), findsOneWidget);
+    expect(tester.widget<InfoCard>(find.byKey(resultKey)).type, InfoCardType.message);
     expect(find.textContaining('00:00:20 slow'), findsOneWidget);
 
     await tester.tap(find.text(watchTime.hour < 12 ? 'PM' : 'AM'));
@@ -139,7 +134,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
-        of: find.byType(DatePickerDialog),
+        of: find.byType(TimePickerDialog),
         matching: find.text('Cancel'),
       ),
     );
