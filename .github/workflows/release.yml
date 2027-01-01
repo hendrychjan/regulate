@@ -3,8 +3,7 @@ name: Release
 on:
   push:
     branches:
-      - dev
-      - main
+      - '**'
 
 permissions:
   contents: read
@@ -12,6 +11,7 @@ permissions:
 jobs:
   version:
     name: Calculate release version
+    if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main'
     runs-on: [self-hosted, regulate-flutter]
     outputs:
       build_name: ${{ steps.version.outputs.build_name }}
@@ -91,7 +91,6 @@ jobs:
 
   validate:
     name: Analyze and test
-    needs: version
     runs-on: [self-hosted, regulate-flutter]
 
     steps:
@@ -109,6 +108,7 @@ jobs:
 
   build-and-release:
     name: Build and publish release
+    if: github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main'
     needs: [version, validate]
     runs-on: [self-hosted, regulate-flutter]
     permissions:
