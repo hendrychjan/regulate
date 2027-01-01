@@ -76,6 +76,7 @@ class _PositionsPageState extends State<PositionsPage> {
       child: InputDecorator(
         decoration: const InputDecoration(
           labelText: 'Watch',
+          floatingLabelBehavior: FloatingLabelBehavior.always,
           prefixIcon: Icon(Icons.watch),
           border: OutlineInputBorder(),
           isDense: true,
