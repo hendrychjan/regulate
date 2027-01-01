@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:regulate/components/input/date_time_form_field.dart';
 import 'package:regulate/components/input/form_base.dart';
 import 'package:regulate/controllers/app_controller.dart';
 import 'package:regulate/database/app_database.dart';
@@ -45,6 +46,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
   DateTime? _preciseTimeEnd;
   DateTime? _watchTimeEnd;
   bool _isTimedModeLocked = false;
+  bool _capturePreciseTimeWithWatchTime = false;
 
   @override
   void initState() {
@@ -111,123 +113,49 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
     );
   }
 
-  Future<void> _setPreciseTimeToNow({required bool isStart}) async {
-    try {
-      final currentTime = await AppController.to.offsetService
-          .getCurrentPreciseTime();
-      if (!mounted) return;
-
-      setState(() {
-        if (isStart) {
-          _preciseTimeStart = currentTime;
-          _preciseTimeStartController.text = _formatDateTime(currentTime);
-        } else {
-          _preciseTimeEnd = currentTime;
-          _preciseTimeEndController.text = _formatDateTime(currentTime);
-        }
-        _syncCalculatedRate();
-      });
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not get $_preciseTimeSource: $error')),
-      );
-    }
+  void _showPreciseTimeError(Object error) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Could not get $_preciseTimeSource: $error')),
+    );
   }
 
-  Future<void> _pickDateTime({
-    required BuildContext fieldContext,
+  void _setDateTime({
+    required DateTime value,
     required bool isPrecise,
     required bool isStart,
-  }) async {
-    final current = isStart
-        ? (isPrecise ? _preciseTimeStart : _watchTimeStart)
-        : (isPrecise ? _preciseTimeEnd : _watchTimeEnd);
-    final now = DateTime.now();
-    final pickedDate = await showDatePicker(
-      context: fieldContext,
-      initialDate: current ?? now,
-      firstDate: DateTime(1900),
-      lastDate: DateTime(2100),
-    );
-    if (pickedDate == null || !mounted || !fieldContext.mounted) return;
-
-    final pickedTime = await showTimePicker(
-      context: fieldContext,
-      initialTime: current == null
-          ? TimeOfDay.fromDateTime(now)
-          : TimeOfDay.fromDateTime(current.toLocal()),
-    );
-    if (pickedTime == null || !mounted || !fieldContext.mounted) return;
-
-    final secondsController = TextEditingController(
-      text: (current?.toLocal().second ?? 0).toString().padLeft(2, '0'),
-    );
-    String? secondsError;
-    final pickedSeconds = await showDialog<int>(
-      context: fieldContext,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Enter seconds'),
-          content: TextField(
-            controller: secondsController,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-              labelText: 'Seconds',
-              hintText: '0–59',
-              errorText: secondsError,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                final value = int.tryParse(secondsController.text.trim());
-                if (value == null || value < 0 || value > 59) {
-                  setDialogState(() {
-                    secondsError = 'Enter a whole number from 0 to 59';
-                  });
-                  return;
-                }
-                Navigator.of(dialogContext).pop(value);
-              },
-              child: const Text('OK'),
-            ),
-          ],
-        ),
-      ),
-    );
-    secondsController.dispose();
-    if (pickedSeconds == null || !mounted) return;
-
-    final value = DateTime(
-      pickedDate.year,
-      pickedDate.month,
-      pickedDate.day,
-      pickedTime.hour,
-      pickedTime.minute,
-      pickedSeconds,
-    );
+  }) {
     setState(() {
       if (isStart && isPrecise) {
         _preciseTimeStart = value;
-        _preciseTimeStartController.text = _formatDateTime(value);
       } else if (isStart) {
         _watchTimeStart = value;
-        _watchTimeStartController.text = _formatDateTime(value);
       } else if (isPrecise) {
         _preciseTimeEnd = value;
-        _preciseTimeEndController.text = _formatDateTime(value);
       } else {
         _watchTimeEnd = value;
-        _watchTimeEndController.text = _formatDateTime(value);
       }
       _syncCalculatedRate();
     });
+  }
+
+  void _applyCapturedTime(
+    DateTime? time,
+    Object? error, {
+    required bool isStart,
+  }) {
+    setState(() {
+      if (isStart) {
+        _preciseTimeStart = time;
+        _preciseTimeStartController.text = _formatDateTime(time);
+      } else {
+        _preciseTimeEnd = time;
+        _preciseTimeEndController.text = _formatDateTime(time);
+      }
+      _syncCalculatedRate();
+    });
+    if (error != null) {
+      _showPreciseTimeError(error);
+    }
   }
 
   double? _calculateOffsetRate() {
@@ -319,16 +247,24 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
     bool showCurrentTimeButton = false,
     String? Function(String?)? validator,
   }) {
-    final field = TextFormField(
+    final capture = !isPrecise && _capturePreciseTimeWithWatchTime;
+    return DateTimeFormField(
       controller: controller,
-      readOnly: true,
       enabled: enabled,
-      onTap: enabled
-          ? () => _pickDateTime(
-              fieldContext: context,
-              isPrecise: isPrecise,
-              isStart: isStart,
-            )
+      includeSeconds: true,
+      firstDate: DateTime(1900),
+      onChange: (value) =>
+          _setDateTime(value: value, isPrecise: isPrecise, isStart: isStart),
+      currentTimeProvider: showCurrentTimeButton
+          ? AppController.to.offsetService.getCurrentPreciseTime
+          : null,
+      onCurrentTimeError: showCurrentTimeButton ? _showPreciseTimeError : null,
+      currentTimeTooltip: 'Use current $_preciseTimeSource',
+      captureOnOpen: capture
+          ? AppController.to.offsetService.getCurrentPreciseTime
+          : null,
+      onCapture: capture
+          ? (time, error) => _applyCapturedTime(time, error, isStart: isStart)
           : null,
       validator: validator,
       decoration: InputDecoration(
@@ -337,21 +273,6 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
         suffixIcon: const Icon(Icons.calendar_today),
         border: const OutlineInputBorder(),
       ),
-    );
-
-    if (!showCurrentTimeButton) return field;
-
-    return Row(
-      children: [
-        Expanded(child: field),
-        IconButton(
-          tooltip: 'Use current $_preciseTimeSource',
-          onPressed: enabled
-              ? () => _setPreciseTimeToNow(isStart: isStart)
-              : null,
-          icon: const Icon(Icons.my_location),
-        ),
-      ],
     );
   }
 
@@ -410,6 +331,19 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
   Widget _buildTimedFields() {
     return Column(
       children: [
+        CheckboxListTile(
+          contentPadding: EdgeInsets.zero,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: const Text('Automatically capture precise time'),
+          subtitle: Text(
+            'Tap a watch time when observed to capture $_preciseTimeSource.',
+          ),
+          value: _capturePreciseTimeWithWatchTime,
+          onChanged: (value) {
+            setState(() => _capturePreciseTimeWithWatchTime = value ?? false);
+          },
+        ),
+        const SizedBox(height: 8),
         const Align(
           alignment: Alignment.centerLeft,
           child: Text(
