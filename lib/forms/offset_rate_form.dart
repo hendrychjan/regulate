@@ -242,6 +242,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
   }
 
   Widget _buildDateTimeField({
+    Key? key,
     required String label,
     required IconData icon,
     required TextEditingController controller,
@@ -253,6 +254,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
   }) {
     final capture = !isPrecise && _capturePreciseTimeWithWatchTime;
     return DateTimeFormField(
+      key: key,
       controller: controller,
       enabled: enabled,
       includeSeconds: true,
@@ -284,6 +286,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
     return Column(
       children: [
         TextFormField(
+          key: const ValueKey('measurement-rate'),
           controller: _offsetRateController,
           keyboardType: const TextInputType.numberWithOptions(
             decimal: true,
@@ -352,6 +355,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
         ),
         const SpacerFormField(),
         _buildDateTimeField(
+          key: const ValueKey('precise-start'),
           label: 'Precise start time',
           icon: Icons.schedule,
           controller: _preciseTimeStartController,
@@ -363,6 +367,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
         ),
         const SpacerFormField(),
         _buildDateTimeField(
+          key: const ValueKey('watch-start'),
           label: 'Watch start time',
           icon: Icons.watch,
           controller: _watchTimeStartController,
@@ -373,6 +378,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
         ),
         const SpacerFormField(),
         _buildDateTimeField(
+          key: const ValueKey('precise-end'),
           label: 'Precise end time',
           icon: Icons.schedule,
           controller: _preciseTimeEndController,
@@ -384,6 +390,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
         ),
         const SpacerFormField(),
         _buildDateTimeField(
+          key: const ValueKey('watch-end'),
           label: 'Watch end time',
           icon: Icons.watch,
           controller: _watchTimeEndController,
@@ -394,6 +401,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
         ),
         const SpacerFormField(),
         TextFormField(
+          key: const ValueKey('calculated-offset'),
           controller: _calculatedRateController,
           enabled: false,
           decoration: const InputDecoration(
@@ -419,6 +427,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
           const SpacerFormField(),
         ],
         TextFormField(
+          key: const ValueKey('measurement-watch'),
           controller: _watchController,
           enabled: false,
           decoration: const InputDecoration(
@@ -455,7 +464,7 @@ class _OffsetRateFormState extends State<OffsetRateForm> {
               ),
               ButtonSegment(
                 value: _OffsetRateEntryMode.timed,
-                label: Text('Measure over time'),
+                label: Text('Measure over time', key: ValueKey('timed-mode')),
                 icon: Icon(Icons.timer_outlined),
               ),
             ],

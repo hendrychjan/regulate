@@ -282,12 +282,14 @@ class _PositionDetailPageState extends State<PositionDetailPage>
         actions: [
           if (_tabController.index == 0 && !_positionDeleted) ...[
             IconButton(
+              key: const ValueKey('position-save'),
               tooltip: 'Save',
               onPressed: _submitPosition,
               color: Theme.of(context).colorScheme.primary,
               icon: const Icon(Icons.save),
             ),
             IconButton(
+              key: const ValueKey('position-delete'),
               tooltip: 'Delete',
               onPressed: _confirmDeletePosition,
               color: Colors.red,
@@ -296,6 +298,7 @@ class _PositionDetailPageState extends State<PositionDetailPage>
           ],
           if (_tabController.index == 1)
             IconButton(
+              key: const ValueKey('measurement-add'),
               tooltip: 'Add',
               onPressed: () => _openOffsetRateForm(),
               color: Theme.of(context).colorScheme.primary,
@@ -306,7 +309,11 @@ class _PositionDetailPageState extends State<PositionDetailPage>
           controller: _tabController,
           tabs: const [
             Tab(icon: Icon(Icons.edit), text: 'Edit'),
-            Tab(icon: Icon(Icons.speed), text: 'Measurements'),
+            Tab(
+              key: ValueKey('position-measurements-tab'),
+              icon: Icon(Icons.speed),
+              text: 'Measurements',
+            ),
           ],
         ),
       ),

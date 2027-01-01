@@ -176,6 +176,7 @@ class _FormBaseState<T> extends State<FormBase<T>> {
           actions: [
             if (widget.config.submitIcon case final icon?)
               IconButton(
+                key: const ValueKey('form-submit'),
                 tooltip: widget.config.submitText,
                 onPressed: _handleSubmit,
                 color: Theme.of(context).colorScheme.primary,
@@ -183,12 +184,14 @@ class _FormBaseState<T> extends State<FormBase<T>> {
               )
             else
               TextButton(
+                key: const ValueKey('form-submit'),
                 onPressed: _handleSubmit,
                 child: Text(widget.config.submitText),
               ),
             if (widget.config.initialValue != null &&
                 widget.config.onDelete != null)
               IconButton(
+                key: const ValueKey('form-delete'),
                 tooltip: 'Delete',
                 onPressed: _handleDelete,
                 color: Colors.red,

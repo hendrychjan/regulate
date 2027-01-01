@@ -165,6 +165,7 @@ class _PositionsPageState extends State<PositionsPage> {
             actions: [
               if (selectedWatch != null)
                 IconButton(
+                  key: const ValueKey('positions-add'),
                   tooltip: 'Add',
                   onPressed: () => _openCreateDialog(context, selectedWatch),
                   color: Theme.of(context).colorScheme.primary,

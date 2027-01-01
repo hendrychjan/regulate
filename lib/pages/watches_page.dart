@@ -86,6 +86,7 @@ class WatchesPage extends StatelessWidget {
         centerTitle: false,
         actions: [
           IconButton(
+            key: const ValueKey('watches-add'),
             tooltip: 'Add',
             onPressed: () => _openCreateDialog(context),
             color: Theme.of(context).colorScheme.primary,

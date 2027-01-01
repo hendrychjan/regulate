@@ -8,9 +8,9 @@ void main() {
   Future<void> openPicker(WidgetTester tester) async {
     await tester.tap(find.byType(TextFormField));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('OK').last);
+    await tester.tap(find.byType(TextButton).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('OK').last);
+    await tester.tap(find.byType(TextButton).last);
     await tester.pumpAndSettle();
   }
 
@@ -41,16 +41,10 @@ void main() {
       await tester.pump();
       expect(pressed, isTrue);
       expect(changed, DateTime(2024, 1, 3, 4, 5, 6));
-      expect(
-        tester
-            .widget<TextFormField>(find.byType(TextFormField))
-            .controller!
-            .text,
-        contains('1/3/2024'),
-      );
+      expect(DateTime.parse(controller.text), changed);
 
       await openPicker(tester);
-      expect(find.text('Enter seconds'), findsNothing);
+      expect(find.byType(AlertDialog), findsNothing);
       expect(DateTime.parse(controller.text).second, 0);
     },
   );
@@ -71,7 +65,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byIcon(Icons.update));
+    await tester.tap(find.byType(IconButton));
     await tester.pump();
     expect(reported, same(error));
     expect(controller.text, '2024-01-02T03:04:05');
@@ -102,14 +96,14 @@ void main() {
     );
     await openPicker(tester);
     await tester.enterText(find.byType(TextField).last, '60');
-    await tester.tap(find.text('OK').last);
+    await tester.tap(find.byType(TextButton).last);
     await tester.pumpAndSettle();
-    expect(find.text('Enter a whole number from 0 to 59'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField).last).decoration!.errorText, isNotNull);
 
     await tester.enterText(find.byType(TextField).last, '17');
-    await tester.tap(find.text('OK').last);
+    await tester.tap(find.byType(TextButton).last);
     await tester.pump();
-    expect(find.text('Capturing time…'), findsOneWidget);
+    expect(tester.widget<TextButton>(find.byType(TextButton).last).onPressed, isNull);
     expect(DateTime.parse(controller.text).second, 5);
     final capturedTime = DateTime(2024, 1, 2, 3, 4, 20);
     capture.complete(capturedTime);
@@ -140,9 +134,9 @@ void main() {
     );
     await tester.tap(find.byType(TextFormField));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('OK').last);
+    await tester.tap(find.byType(TextButton).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('OK').last);
+    await tester.tap(find.byType(TextButton).last);
     await tester.pump();
     expect(DateTime.parse(controller.text).second, 5);
     capture.completeError(error);

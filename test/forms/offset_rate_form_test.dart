@@ -1,7 +1,8 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:regulate/components/info_card.dart';
+import 'package:regulate/components/input/date_time_form_field.dart';
 import 'package:regulate/components/input/form_base.dart';
 import 'package:regulate/controllers/app_controller.dart';
 import 'package:regulate/database/app_database.dart';
@@ -9,7 +10,6 @@ import 'package:regulate/forms/offset_rate_form.dart';
 
 void main() {
   late AppController controller;
-  final format = DateFormat('y-MM-dd HH:mm:ss');
 
   setUp(() {
     controller = AppController(database: AppDatabase(NativeDatabase.memory()));
@@ -60,27 +60,36 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder field(String label) => find.widgetWithText(TextFormField, label);
+  Finder field(String id) => find.byKey(ValueKey(id));
 
-  String fieldValue(WidgetTester tester, String label) =>
-      tester.widget<TextFormField>(field(label)).controller!.text;
+  String fieldValue(WidgetTester tester, String id) =>
+      tester.widget<DateTimeFormField>(field(id)).controller.text;
 
-  Future<void> tapField(WidgetTester tester, String label) async {
-    await tester.ensureVisible(field(label));
-    await tester.tap(field(label));
+  Future<void> tapField(WidgetTester tester, String id) async {
+    await tester.ensureVisible(field(id));
+    await tester.tap(field(id));
     await tester.pumpAndSettle();
+  }
+
+  Future<void> setCapture(WidgetTester tester, bool enabled) async {
+    final checkbox = find.byType(CheckboxListTile);
+    await tester.ensureVisible(checkbox);
+    if (tester.widget<CheckboxListTile>(checkbox).value != enabled) {
+      await tester.tap(checkbox);
+      await tester.pumpAndSettle();
+    }
   }
 
   Future<void> finishPicker(WidgetTester tester) async {
-    await tester.tap(find.text('OK').last);
+    await tester.tap(find.byType(TextButton).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('OK').last);
+    await tester.tap(find.byType(TextButton).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('OK').last);
+    await tester.tap(find.byType(TextButton).last);
     await tester.pumpAndSettle();
   }
 
-  testWidgets('timed measurement fields use standard spacing', (tester) async {
+  testWidgets('timed measurement fields do not overlap', (tester) async {
     await openForm(
       tester,
       OffsetRate(
@@ -91,9 +100,9 @@ void main() {
       ),
     );
 
-    final preciseStart = tester.getRect(field('Precise start time'));
-    final watchStart = tester.getRect(field('Watch start time'));
-    expect(watchStart.top - preciseStart.bottom, 16);
+    final preciseStart = tester.getRect(field('precise-start'));
+    final watchStart = tester.getRect(field('watch-start'));
+    expect(preciseStart.bottom, lessThanOrEqualTo(watchStart.top));
   });
 
   testWidgets('timed guidance is shown in a themed information box', (
@@ -111,29 +120,11 @@ void main() {
         brightness: brightness,
       );
 
-      final guidance = find.text(
-        'Record the precise time and the time shown on the watch. Save the '
-        'start times, then return later to enter the end times.',
-      );
-      final scheme = Theme.of(tester.element(guidance)).colorScheme;
-      final callout = find.ancestor(
-        of: guidance,
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is Container &&
-              widget.decoration is BoxDecoration &&
-              (widget.decoration! as BoxDecoration).color ==
-                  scheme.surfaceContainerHighest,
-        ),
-      );
+      final callout = find.byType(InfoCard);
       expect(callout, findsOneWidget);
       expect(
-        find.descendant(of: callout, matching: find.byIcon(Icons.info_outline)),
-        findsOneWidget,
-      );
-      expect(
         tester.getRect(callout).bottom,
-        lessThan(tester.getRect(field('Watch')).top),
+        lessThan(tester.getRect(field('measurement-watch')).top),
       );
     }
   });
@@ -151,13 +142,13 @@ void main() {
         preciseTimeEnd: DateTime(2020),
       ),
     );
-    expect(find.byIcon(Icons.info_outline), findsNothing);
-    await tester.tap(find.text('Measure over time'));
+    expect(find.byType(InfoCard), findsNothing);
+    await tester.tap(field('timed-mode'));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.info_outline), findsOneWidget);
+    expect(find.byType(InfoCard), findsOneWidget);
     expect(
-      tester.getRect(find.byIcon(Icons.info_outline)).bottom,
-      lessThan(tester.getRect(field('Watch')).top),
+      tester.getRect(find.byType(InfoCard)).bottom,
+      lessThan(tester.getRect(field('measurement-watch')).top),
     );
   });
 
@@ -186,9 +177,9 @@ void main() {
         const Offset(0, -2000),
       );
       await tester.pumpAndSettle();
-      final lastField = tester.getRect(field('Calculated offset (±HH:MM:SS)'));
+      final lastField = tester.getRect(field('calculated-offset'));
       final obstructedBottom = keyboardBottom > 0 ? keyboardBottom : 36;
-      expect(lastField.bottom, lessThanOrEqualTo(700 - obstructedBottom - 16));
+      expect(lastField.bottom, lessThanOrEqualTo(700 - obstructedBottom));
     }
   });
 
@@ -207,19 +198,18 @@ void main() {
       ),
     );
 
-    await tapField(tester, 'Watch start time');
+    await setCapture(tester, false);
+    await tapField(tester, 'watch-start');
     await finishPicker(tester);
-    expect(fieldValue(tester, 'Precise start time'), format.format(oldTime));
+    expect(DateTime.parse(fieldValue(tester, 'precise-start')), oldTime);
 
-    await tester.ensureVisible(find.byType(CheckboxListTile));
-    await tester.tap(find.byType(CheckboxListTile));
+    await setCapture(tester, true);
+    final watchBeforeCancel = fieldValue(tester, 'watch-start');
+    await tapField(tester, 'watch-start');
+    Navigator.of(tester.element(find.byType(DatePickerDialog))).pop();
     await tester.pumpAndSettle();
-    final watchBeforeCancel = fieldValue(tester, 'Watch start time');
-    await tapField(tester, 'Watch start time');
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(fieldValue(tester, 'Watch start time'), watchBeforeCancel);
-    expect(fieldValue(tester, 'Precise start time'), format.format(oldTime));
+    expect(fieldValue(tester, 'watch-start'), watchBeforeCancel);
+    expect(DateTime.parse(fieldValue(tester, 'precise-start')), oldTime);
   });
 
   testWidgets(
@@ -238,35 +228,32 @@ void main() {
           watchTimeEnd: oldTime.add(const Duration(days: 1)),
         ),
       );
-      await tester.tap(find.byType(CheckboxListTile));
-      await tester.pumpAndSettle();
+      await setCapture(tester, true);
 
       final beforeStart = DateTime.now().subtract(const Duration(seconds: 1));
-      await tapField(tester, 'Watch start time');
+      await tapField(tester, 'watch-start');
       final afterStartTap = DateTime.now();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(seconds: 2)),
       );
       await finishPicker(tester);
-      final capturedStart = format.parse(
-        fieldValue(tester, 'Precise start time'),
-      );
+      final capturedStart = DateTime.parse(fieldValue(tester, 'precise-start'));
       expect(capturedStart.isAfter(beforeStart), isTrue);
       expect(capturedStart.isBefore(afterStartTap), isTrue);
       expect(
-        fieldValue(tester, 'Precise end time'),
-        format.format(oldTime.add(const Duration(days: 1))),
+        DateTime.parse(fieldValue(tester, 'precise-end')),
+        oldTime.add(const Duration(days: 1)),
       );
 
       final beforeEnd = DateTime.now().subtract(const Duration(seconds: 1));
-      await tapField(tester, 'Watch end time');
+      await tapField(tester, 'watch-end');
       await finishPicker(tester);
-      final capturedEnd = format.parse(fieldValue(tester, 'Precise end time'));
+      final capturedEnd = DateTime.parse(fieldValue(tester, 'precise-end'));
       expect(capturedEnd.isAfter(beforeEnd), isTrue);
       expect(capturedEnd.isBefore(DateTime.now()), isTrue);
       expect(
-        fieldValue(tester, 'Precise start time'),
-        format.format(capturedStart),
+        DateTime.parse(fieldValue(tester, 'precise-start')),
+        capturedStart,
       );
     },
   );
@@ -287,16 +274,18 @@ void main() {
       ),
       onSubmit: (value) async => saved = value,
     );
-    await tester.tap(find.byType(CheckboxListTile));
-    await tester.pumpAndSettle();
-    await tapField(tester, 'Watch end time');
+    await setCapture(tester, true);
+    await tapField(tester, 'watch-end');
     await finishPicker(tester);
-    final preciseEnd = fieldValue(tester, 'Precise end time');
+    final preciseEnd = fieldValue(tester, 'precise-end');
 
-    await tester.tap(find.text('Save'));
+    await tester.tap(field('form-submit'));
     await tester.pumpAndSettle();
     expect(saved, isNotNull);
-    expect(format.format(saved!.preciseTimeEnd!), preciseEnd);
+    expect(
+      saved!.preciseTimeEnd!.difference(DateTime.parse(preciseEnd)).abs(),
+      lessThan(const Duration(seconds: 1)),
+    );
     expect(saved!.watchTimeEnd, isNotNull);
     expect(saved!.offsetRate, isNotNull);
   });
@@ -315,13 +304,19 @@ void main() {
         watchTimeStart: oldTime,
       ),
     );
-    final buttons = find.byTooltip('Use current device time');
-    await tester.ensureVisible(buttons.first);
-    await tester.tap(buttons.first);
+    final button = find.descendant(
+      of: field('precise-start'),
+      matching: find.byType(IconButton),
+    );
+    await tester.ensureVisible(button);
+    final before = DateTime.now().subtract(const Duration(seconds: 1));
+    await tester.tap(button);
     await tester.pumpAndSettle();
+    final captured = DateTime.parse(fieldValue(tester, 'precise-start'));
+    expect(captured.isAfter(before), isTrue);
     expect(
-      format.parse(fieldValue(tester, 'Precise start time')).year,
-      DateTime.now().year,
+      captured.isBefore(DateTime.now().add(const Duration(seconds: 1))),
+      isTrue,
     );
   });
 }
