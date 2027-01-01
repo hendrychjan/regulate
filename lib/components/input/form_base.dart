@@ -181,9 +181,11 @@ class _FormBaseState<T> extends State<FormBase<T>> {
         body: (!loading)
             ? Padding(
                 padding: const EdgeInsets.all(16),
-                child: Form(
-                  key: widget.config.formKey,
-                  child: widget.formFieldsBuilder(),
+                child: SingleChildScrollView(
+                  child: Form(
+                    key: widget.config.formKey,
+                    child: widget.formFieldsBuilder(),
+                  ),
                 ),
               )
             : Center(child: CircularProgressIndicator()),
