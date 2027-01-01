@@ -51,6 +51,8 @@ Release builds fail explicitly if signing credentials are missing. Debug builds 
 
 Run the same per-platform scripts locally and in CI. Each script resolves the version from `pubspec.yaml`, fetches dependencies, builds, and writes its packaged output under `build/artifacts/`.
 
+CI fetches dependencies once per job and sets `SKIP_PUB_GET=true` for the build scripts. You can also set this locally after running `flutter pub get`; all build commands use `--no-pub` to avoid resolving dependencies again.
+
 ```bash
 ./tool/build_android.sh
 ./tool/build_linux_appimage.sh
@@ -79,4 +81,4 @@ BUILD_NAME=0.0.1-dev.42 BUILD_NUMBER=42 ./tool/build_web.sh
 - Linux AppImage: `build/artifacts/regulate-<version>-x86_64.AppImage`
 - Web archive: `build/artifacts/regulate-web-<version>.zip`
 
-The Linux script packages the Flutter bundle with `packaging/linux/regulate.desktop` and `linux/runner/resources/regulate.png`. CI runs the same scripts sequentially in one job and uploads the files directly to a GitHub Release, avoiding intermediate Actions artifact storage. Pushes to `dev` create prereleases; pushes to `main` create stable releases.
+The Linux script packages the Flutter bundle with `packaging/linux/regulate.desktop` and `linux/runner/resources/regulate.png`. CI analyzes and tests pushes to every branch. On `dev` and `main`, it also runs the build scripts sequentially in one job and uploads the files directly to a GitHub Release, avoiding intermediate Actions artifact storage. Pushes to `dev` create prereleases; pushes to `main` create stable releases.
